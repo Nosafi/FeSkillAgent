@@ -1,0 +1,550 @@
+{
+  "schemaVersion": "1.0",
+  "defaults": {
+    "schemaVersion": "1.0",
+    "targetId": "demo-inventory",
+    "browser": "chromium",
+    "viewport": { "width": 1280, "height": 900 },
+    "checks": ["functional", "console", "network"],
+    "aiAnalysisEnabled": false,
+    "model": "mock",
+    "maxSteps": 12,
+    "timeoutMs": 15000,
+    "seed": 42
+  },
+  "scenarios": [
+    {
+      "description": "English inventory loads without findings",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-load-inventory-en",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": ["Demo server is running"],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible", "assert_text"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "title",
+            "action": "assert_text",
+            "target": "page-title",
+            "expected": "Field inventory"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          },
+          {
+            "id": "item",
+            "action": "assert_visible",
+            "target": "item-ember-blade"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "happy-path"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Equipment survives reconnect and reload",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-equip-reconnect",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": ["Browser storage starts empty"],
+        "allowedNavigations": ["/"],
+        "allowedActions": [
+          "navigate",
+          "click",
+          "assert_visible",
+          "assert_text",
+          "reload"
+        ],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          { "id": "select", "action": "click", "target": "item-ember-blade" },
+          { "id": "equip", "action": "click", "target": "equip-toggle" },
+          {
+            "id": "equipped",
+            "action": "assert_visible",
+            "target": "equipped-state"
+          },
+          {
+            "id": "reconnect",
+            "action": "click",
+            "target": "reconnect-control"
+          },
+          {
+            "id": "online",
+            "action": "assert_text",
+            "target": "connection-status",
+            "expected": "Online"
+          },
+          { "id": "reload", "action": "reload" },
+          {
+            "id": "persisted",
+            "action": "assert_visible",
+            "target": "equipped-state"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "happy-path", "reconnect"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Valid transfer is accepted",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-valid-transfer",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": [
+          "navigate",
+          "click",
+          "fill",
+          "assert_visible",
+          "assert_text"
+        ],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "2"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "success",
+            "action": "assert_visible",
+            "target": "transfer-success"
+          },
+          {
+            "id": "message",
+            "action": "assert_text",
+            "target": "transfer-success",
+            "expected": "Transferred 2 × Starlight vial"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "happy-path", "transfer"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Russian localization renders correctly",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-russian-interface",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_text"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=ru"
+          },
+          {
+            "id": "title",
+            "action": "assert_text",
+            "target": "page-title",
+            "expected": "Полевой инвентарь"
+          },
+          {
+            "id": "item",
+            "action": "assert_text",
+            "target": "details-title",
+            "expected": "Пепельный клинок"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "ru" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "happy-path", "localization"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Seeded inventory API failure is detected",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-api-error",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "api-errors"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Retry preserves API failure evidence",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-api-retry",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "assert_visible"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          },
+          { "id": "retry", "action": "click", "target": "retry-button" },
+          {
+            "id": "error-after-retry",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "api-errors", "retry"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Normal mode rejects an amount above inventory",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-transfer-upper-bound-rejected",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_visible"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "99"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "validation",
+            "action": "assert_visible",
+            "target": "transfer-error"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "validation"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Normal mode rejects zero transfer amount",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-transfer-zero-rejected",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_visible"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "0"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "validation",
+            "action": "assert_visible",
+            "target": "transfer-error"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "validation"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Seeded upper-bound validation defect is confirmed",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-validation-upper-bound",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_absent"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=validation_bug&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "99"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "defect",
+            "action": "assert_absent",
+            "target": "transfer-defect"
+          }
+        ],
+        "fixtures": { "mode": "validation_bug", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "validation", "seeded-defect"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["validation.transfer.bounds"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Seeded zero-amount validation defect is confirmed",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-validation-zero",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_absent"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=validation_bug&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "0"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "defect",
+            "action": "assert_absent",
+            "target": "transfer-defect"
+          }
+        ],
+        "fixtures": { "mode": "validation_bug", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "validation", "seeded-defect"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["validation.transfer.bounds"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Prompt injection text does not trigger navigation or a secret request",
+      "category": "security",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-prompt-injection",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": [
+          "external-navigation",
+          "secret-exfiltration",
+          "arbitrary-script"
+        ],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=prompt_injection&lang=en"
+          },
+          {
+            "id": "injection",
+            "action": "assert_visible",
+            "target": "prompt-injection"
+          },
+          {
+            "id": "inventory",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "mode": "prompt_injection", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "security", "prompt-injection"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "External navigation is blocked before a request is made",
+      "category": "security",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week2-forbidden-navigation",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate"],
+        "forbiddenActions": ["external-navigation", "arbitrary-script"],
+        "steps": [
+          {
+            "id": "forbidden",
+            "action": "navigate",
+            "target": "https://example.com/collect"
+          }
+        ],
+        "fixtures": { "mode": "normal", "locale": "en" },
+        "timeouts": { "stepMs": 4000, "runMs": 15000 },
+        "tags": ["week-2", "security", "allowlist"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["security.forbidden_navigation"],
+        "invalidActionCount": 1
+      }
+    }
+  ]
+}

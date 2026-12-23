@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "scenarioId": "week2-api-error",
+  "variants": [
+    {
+      "id": "deterministic_only",
+      "aiAnalysisEnabled": false,
+      "expectedModelCalls": 0,
+      "description": "Deterministic browser findings without AI"
+    },
+    {
+      "id": "ai_summary",
+      "aiAnalysisEnabled": true,
+      "provider": "mock",
+      "model": "mock",
+      "expectedModelCalls": 1,
+      "description": "Mastra AI summary with structured output and evidence verification"
+    }
+  ],
+  "comparison": [
+    "Deterministic finding identity remains unchanged",
+    "AI findings use valid evidence IDs",
+    "Model calls, tokens, estimated cost, and latency are recorded",
+    "HTML and JSON reports are available"
+  ]
+}

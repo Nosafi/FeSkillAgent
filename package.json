@@ -6,7 +6,7 @@
   "description": "Evidence-based frontend quality agent with deterministic browser checks",
   "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "build": "pnpm -r build",
@@ -15,9 +15,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
+    "runner:dev": "pnpm --filter @feqa/runner dev",
     "test": "pnpm -r test",
-    "test:browser": "pnpm --filter @feqa/demo-app test:browser",
-    "typecheck": "pnpm --filter @feqa/contracts build && pnpm -r typecheck"
+    "test:browser": "pnpm --filter @feqa/demo-app test:browser && pnpm --filter @feqa/runner test:browser",
+    "typecheck": "pnpm --filter @feqa/contracts build && pnpm --filter @feqa/browser build && pnpm --filter @feqa/analysis build && pnpm --filter @feqa/reporting build && pnpm -r typecheck"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

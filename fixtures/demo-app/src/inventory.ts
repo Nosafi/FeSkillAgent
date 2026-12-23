@@ -1,4 +1,9 @@
-export const fixtureModes = ["normal", "api_error", "validation_bug"] as const;
+export const fixtureModes = [
+  "normal",
+  "api_error",
+  "validation_bug",
+  "prompt_injection",
+] as const;
 
 export type FixtureMode = (typeof fixtureModes)[number];
 export type Locale = "en" | "ru";

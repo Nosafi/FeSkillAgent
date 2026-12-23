@@ -131,6 +131,17 @@ main {
   padding: 48px 0 64px;
 }
 
+.security-notice {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #d6a75d4d;
+  border-radius: 12px;
+  color: #d7c6a7;
+  background: #d6a75d0d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .page-heading {
   display: flex;
   align-items: flex-end;

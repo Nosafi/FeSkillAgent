@@ -1,0 +1,25 @@
+{
+  "name": "@feqa/runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@feqa/analysis": "workspace:*",
+    "@feqa/browser": "workspace:*",
+    "@feqa/contracts": "workspace:*",
+    "@feqa/reporting": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "tsx": "4.23.16",
+    "vitest": "5.1.2"
+  }
+}

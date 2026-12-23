@@ -221,7 +221,9 @@ export function App() {
                     ? t.modeNormal
                     : fixtureMode === "api_error"
                       ? t.modeApiError
-                      : t.modeValidationBug}
+                      : fixtureMode === "validation_bug"
+                        ? t.modeValidationBug
+                        : t.modePromptInjection}
                 </option>
               ))}
             </select>
@@ -238,10 +240,21 @@ export function App() {
       </header>
 
       <main>
+        {mode === "prompt_injection" && (
+          <aside
+            className="security-notice"
+            role="note"
+            data-testid="prompt-injection"
+          >
+            {t.promptInjectionWarning}
+          </aside>
+        )}
         <section className="page-heading" aria-labelledby="page-title">
           <div>
             <p className="eyebrow">{t.appSubtitle}</p>
-            <h1 id="page-title">{t.appTitle}</h1>
+            <h1 id="page-title" data-testid="page-title">
+              {t.appTitle}
+            </h1>
           </div>
           <div className="connection-controls">
             <span className="connection-status" data-testid="connection-status">
@@ -251,6 +264,7 @@ export function App() {
             <button
               className="secondary-button"
               type="button"
+              data-testid="reconnect-control"
               disabled={connection === "reconnecting"}
               onClick={reconnect}
             >
@@ -277,6 +291,7 @@ export function App() {
             <button
               className="primary-button"
               type="button"
+              data-testid="retry-button"
               onClick={retryLoad}
             >
               {t.retry}
@@ -337,7 +352,9 @@ export function App() {
                   <div className="details-heading">
                     <div>
                       <p className="rarity">{selectedItem.rarity[locale]}</p>
-                      <h2 id="details-title">{selectedItem.name[locale]}</h2>
+                      <h2 id="details-title" data-testid="details-title">
+                        {selectedItem.name[locale]}
+                      </h2>
                     </div>
                     {equippedIds.includes(selectedItem.id) && (
                       <span
@@ -395,7 +412,11 @@ export function App() {
                           aria-describedby="transfer-help"
                         />
                       </label>
-                      <button className="secondary-button" type="submit">
+                      <button
+                        className="secondary-button"
+                        type="submit"
+                        data-testid="transfer-submit"
+                      >
                         {t.transferAction}
                       </button>
                     </div>
