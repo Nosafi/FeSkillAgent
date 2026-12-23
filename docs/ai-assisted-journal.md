@@ -1,0 +1,18 @@
+# AI-assisted journal / Журнал AI-assisted задач
+
+Durations below are approximate session estimates, not measured performance metrics. Manual corrections mean edits made by the user outside the agent session.
+
+Длительности ниже — приблизительные оценки сессии, а не измеренные performance-метрики. Под ручными исправлениями понимаются изменения, внесённые пользователем вне сессии агента.
+
+| #   | Task / Задача                                                                    | Approx. time / Время | Manual corrections / Ручные исправления | AI errors and corrections / Ошибки и исправления AI                                                                        |
+| --- | -------------------------------------------------------------------------------- | -------------------: | --------------------------------------: | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Environment and current dependency guidance / Окружение и актуальные руководства |               12 min |                                       0 | pnpm was absent; used the pinned version through `npx`                                                                     |
+| 2   | Workspace and quality gates / Workspace и quality gates                          |                8 min |                                       0 | None                                                                                                                       |
+| 3   | RunSpec and Evidence contracts / Контракты RunSpec и Evidence                    |               12 min |                                       0 | Added a contracts build before dependent typecheck                                                                         |
+| 4   | Inventory UI and RU/EN localization / UI инвентаря и RU/EN локализация           |               20 min |                                       0 | None detected by checks                                                                                                    |
+| 5   | Seeded API and validation defects / Seeded API и validation defects              |               15 min |                                       0 | None detected by checks                                                                                                    |
+| 6   | Contract and component tests / Contract и component tests                        |               10 min |                                       0 | Removed unsupported Testing Library `exact` option                                                                         |
+| 7   | Deterministic browser scenarios / Детерминированные browser-сценарии             |               10 min |                                       0 | None                                                                                                                       |
+| 8   | Agent Skills and security baseline / Agent Skills и security baseline            |               10 min |                                       0 | None                                                                                                                       |
+| 9   | CI and bilingual documentation / CI и двуязычная документация                    |               10 min |                                       0 | None                                                                                                                       |
+| 10  | End-to-end verification / Сквозная проверка                                      |               15 min |                                       0 | TypeScript 7 peer incompatibility resolved with supported 6.0.3; React effect state update restructured after lint finding |

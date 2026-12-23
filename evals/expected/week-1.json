@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "fixtureVersion": "1.0.0",
+  "defects": [
+    {
+      "id": "api.inventory.unavailable",
+      "mode": "api_error",
+      "category": "api-errors",
+      "expectedEvidence": ["network", "console", "screenshot"],
+      "expectedStatus": 503
+    },
+    {
+      "id": "validation.transfer.bounds",
+      "mode": "validation_bug",
+      "category": "validation",
+      "expectedEvidence": ["assertion", "screenshot"],
+      "invalidAmount": 99,
+      "availableAmount": 6
+    }
+  ]
+}

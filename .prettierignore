@@ -1,0 +1,10 @@
+.agents/
+artifacts/
+node_modules/
+dist/
+playwright-report/
+test-results/
+coverage/
+.verification/
+pnpm-lock.yaml
+AI_Frontend_Quality_Agent_ТЗ.md

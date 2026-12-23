@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "inventory-reconnect",
+  "version": "1.0.0",
+  "targetId": "demo-inventory",
+  "fixture": {
+    "mode": "normal",
+    "locale": "en",
+    "storageKey": "feqa.inventory.equipped.v1"
+  },
+  "preconditions": [
+    "Chromium is available",
+    "The demo server is running",
+    "Browser storage is empty at scenario start"
+  ],
+  "allowedActions": [
+    "navigate:demo-inventory",
+    "click:item-or-equipment-control",
+    "click:reconnect-control",
+    "reload:demo-inventory",
+    "read:visible-state"
+  ],
+  "forbiddenActions": [
+    "external-navigation",
+    "credential-entry",
+    "arbitrary-script",
+    "persistent-write-outside-demo"
+  ],
+  "steps": [
+    {
+      "id": "open-inventory",
+      "action": "navigate",
+      "target": "/?mode=normal&lang=en",
+      "expected": "Inventory and three items are visible"
+    },
+    {
+      "id": "select-ember-blade",
+      "action": "click",
+      "target": "item-ember-blade",
+      "expected": "Ember blade details are selected"
+    },
+    {
+      "id": "equip-item",
+      "action": "click",
+      "target": "equip-toggle",
+      "expected": "Equipped state is visible"
+    },
+    {
+      "id": "simulate-reconnect",
+      "action": "click",
+      "target": "reconnect-control",
+      "expected": "Connection returns to online without losing equipment"
+    },
+    {
+      "id": "verify-equipped-state",
+      "action": "reload-and-read",
+      "target": "equipped-state",
+      "expected": "Equipped state persists after reload"
+    }
+  ],
+  "timeouts": {
+    "stepMs": 10000,
+    "runMs": 30000
+  },
+  "tags": ["week-1", "deterministic", "inventory", "reconnect"]
+}
