@@ -1,5 +1,8 @@
 # AI Frontend Quality Agent
 
+[![CI](https://github.com/Nosafi/FeSkillAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/Nosafi/FeSkillAgent/actions/workflows/ci.yml)
+[![Browser tests](https://github.com/Nosafi/FeSkillAgent/actions/workflows/browser-tests.yml/badge.svg)](https://github.com/Nosafi/FeSkillAgent/actions/workflows/browser-tests.yml)
+
 Evidence-based frontend quality checks with deterministic browser execution and clearly separated AI hypotheses.
 
 Инструмент frontend-проверок, в котором детерминированные браузерные факты отделены от AI-гипотез.
@@ -33,6 +36,8 @@ If pnpm is not installed globally, replace `pnpm` in the commands below with `np
 ### Install and run
 
 ```bash
+git clone https://github.com/Nosafi/FeSkillAgent.git
+cd FeSkillAgent
 pnpm install
 pnpm demo:dev
 ```
@@ -61,7 +66,7 @@ pnpm --filter @feqa/demo-app exec playwright install chromium
 pnpm test:browser
 ```
 
-The browser tests start and stop the demo server automatically.
+The browser tests start and stop the demo server automatically. The full command set has passed from a clean local clone and in GitHub Actions on Node.js 22 / Ubuntu.
 
 ### Project layout
 
@@ -107,6 +112,8 @@ Runner worker, persistent storage, отчёты, Mastra workflow, Langfuse, mode
 ### Установка и запуск
 
 ```bash
+git clone https://github.com/Nosafi/FeSkillAgent.git
+cd FeSkillAgent
 pnpm install
 pnpm demo:dev
 ```
@@ -135,7 +142,7 @@ pnpm --filter @feqa/demo-app exec playwright install chromium
 pnpm test:browser
 ```
 
-Browser-тесты самостоятельно запускают и останавливают demo server.
+Browser-тесты самостоятельно запускают и останавливают demo server. Весь набор команд прошёл из чистого локального clone и в GitHub Actions на Node.js 22 / Ubuntu.
 
 ### Документы
 
