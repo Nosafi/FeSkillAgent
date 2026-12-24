@@ -222,6 +222,10 @@ export class RunStore {
       .run(new Date().toISOString(), JSON.stringify({ code, message }), id);
   }
 
+  clear(): void {
+    this.database.prepare("DELETE FROM runs").run();
+  }
+
   getBudgetUsage(): number {
     const row = this.database
       .prepare(

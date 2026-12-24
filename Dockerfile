@@ -17,4 +17,4 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 RUN pnpm --filter @feqa/demo-app exec playwright install --with-deps chromium \
-    && pnpm build
+    && pnpm --filter '!@feqa/desktop' -r build

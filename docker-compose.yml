@@ -26,6 +26,7 @@ services:
       RUNNER_DATABASE_PATH: /app/artifacts/runner.sqlite
       RUNNER_ARTIFACTS_DIRECTORY: /app/artifacts/runs
       EVAL_REPORT_PATH: /app/artifacts/evals/latest.json
+      RUNNER_USER_SCENARIOS_DIRECTORY: /app/artifacts/scenarios
       DEMO_TARGET_URL: http://demo-app:5173
       PUBLIC_DEMO: ${PUBLIC_DEMO:-false}
       ALLOW_CUSTOM_SCENARIOS: ${ALLOW_CUSTOM_SCENARIOS:-true}
@@ -34,6 +35,7 @@ services:
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-3600000}
       MAX_PENDING_RUNS: ${MAX_PENDING_RUNS:-20}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      RUNNER_API_TOKEN: ${RUNNER_API_TOKEN:-}
       AI_MAX_COST_USD: ${AI_MAX_COST_USD:-}
       AI_GLOBAL_BUDGET_USD: ${AI_GLOBAL_BUDGET_USD:-}
       AI_PROVIDER: ${AI_PROVIDER:-mock}
@@ -66,6 +68,7 @@ services:
     command: pnpm --filter @feqa/web start
     environment:
       RUNNER_INTERNAL_URL: http://runner:8787
+      RUNNER_API_TOKEN: ${RUNNER_API_TOKEN:-}
       NEXT_TELEMETRY_DISABLED: 1
     ports:
       - "3000:3000"

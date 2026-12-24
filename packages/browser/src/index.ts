@@ -3,6 +3,12 @@ export {
   PolicyViolationError,
   type AllowedTarget,
 } from "./action-policy.js";
+export {
+  NetworkPolicyError,
+  assertTargetUrlAllowed,
+  isPrivateAddress,
+  probeAllowedTarget,
+} from "./network-policy.js";
 export { ObservationCollector } from "./collectors/observation-collector.js";
 export { collectAccessibility } from "./collectors/accessibility.js";
 export { compareVisualScreenshots } from "./collectors/visual-diff.js";

@@ -23,6 +23,10 @@ import {
   PolicyViolationError,
   type AllowedTarget,
 } from "./action-policy.js";
+import {
+  assertTargetUrlAllowed,
+  NetworkPolicyError,
+} from "./network-policy.js";
 import { ObservationCollector } from "./collectors/observation-collector.js";
 import { collectAccessibility } from "./collectors/accessibility.js";
 import { compareVisualScreenshots } from "./collectors/visual-diff.js";
@@ -238,12 +242,38 @@ function buildFindings(
   return findings;
 }
 
+function locateStep(
+  page: Page,
+  step: Extract<ScenarioStep, { target: string }>,
+) {
+  if (step.action === "navigate") {
+    throw new Error("Navigation steps do not have an element selector");
+  }
+  const selector = step.selector;
+  if (!selector || selector.kind === "test_id") {
+    return page.getByTestId(step.target);
+  }
+  switch (selector.kind) {
+    case "role":
+      return page.getByRole(selector.role as Parameters<Page["getByRole"]>[0], {
+        name: selector.name,
+      });
+    case "label":
+      return page.getByLabel(step.target);
+    case "text":
+      return page.getByText(step.target);
+    case "css":
+      return page.locator(step.target);
+  }
+  throw new Error(`Unsupported selector for step ${step.id}`);
+}
+
 async function waitForText(
   page: Page,
   step: Extract<ScenarioStep, { action: "assert_text" }>,
   timeoutMs: number,
 ): Promise<void> {
-  const locator = page.getByTestId(step.target);
+  const locator = locateStep(page, step);
   await locator.waitFor({ state: "visible", timeout: timeoutMs });
   const deadline = Date.now() + timeoutMs;
   let actual = "";
@@ -263,7 +293,7 @@ async function assertAbsent(
   step: Extract<ScenarioStep, { action: "assert_absent" }>,
   timeoutMs: number,
 ): Promise<void> {
-  const locator = page.getByTestId(step.target);
+  const locator = locateStep(page, step);
   await locator
     .waitFor({
       state: "detached",
@@ -285,16 +315,55 @@ async function assertAbsent(
     });
 }
 
+async function resolveSafeNavigation(
+  target: AllowedTarget,
+  policy: ActionPolicy,
+  rawTarget: string,
+  timeoutMs: number,
+): Promise<string> {
+  let current = policy.resolveNavigation(rawTarget);
+  for (let redirect = 0; redirect <= 5; redirect += 1) {
+    await assertTargetUrlAllowed(target, current.toString());
+    const response = await fetch(current, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    await response.body?.cancel().catch(() => undefined);
+    if (![301, 302, 303, 307, 308].includes(response.status)) return current;
+    const location = response.headers.get("location");
+    if (!location || redirect === 5) {
+      throw new PolicyViolationError(
+        "Navigation exceeded the redirect policy",
+        "navigation.redirect",
+      );
+    }
+    current = policy.resolveNavigation(new URL(location, current).toString());
+  }
+  throw new PolicyViolationError(
+    "Navigation exceeded the redirect policy",
+    "navigation.redirect",
+  );
+}
+
 async function executeStep(
   page: Page,
   policy: ActionPolicy,
+  target: AllowedTarget,
   step: ScenarioStep,
   timeoutMs: number,
 ): Promise<void> {
-  const locator = "target" in step ? page.getByTestId(step.target) : null;
+  const locator =
+    "target" in step && step.action !== "navigate"
+      ? locateStep(page, step)
+      : null;
   switch (step.action) {
     case "navigate": {
-      const url = policy.resolveNavigation(step.target);
+      const url = await resolveSafeNavigation(
+        target,
+        policy,
+        step.target,
+        timeoutMs,
+      );
       await page.goto(url, {
         waitUntil: "domcontentloaded",
         timeout: timeoutMs,
@@ -308,10 +377,20 @@ async function executeStep(
     case "fill":
       await locator!.fill(step.value, { timeout: timeoutMs });
       return;
-    case "reload":
-      await page.reload({ waitUntil: "domcontentloaded", timeout: timeoutMs });
+    case "reload": {
+      const url = await resolveSafeNavigation(
+        target,
+        policy,
+        page.url(),
+        timeoutMs,
+      );
+      await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: timeoutMs,
+      });
       policy.assertFinalUrl(page.url());
       return;
+    }
     case "assert_visible":
       try {
         await locator!.waitFor({ state: "visible", timeout: timeoutMs });
@@ -440,6 +519,7 @@ export async function runBrowserScenario(
       timezoneId: "UTC",
       reducedMotion: "reduce",
       serviceWorkers: "block",
+      acceptDownloads: false,
     });
     throwIfAborted();
     page = await context.newPage();
@@ -448,7 +528,21 @@ export async function runBrowserScenario(
 
     await context.route("**/*", async (route) => {
       if (policy.isRequestAllowed(route.request().url())) {
-        await route.continue();
+        try {
+          await assertTargetUrlAllowed(target, route.request().url());
+          await route.continue();
+        } catch (error) {
+          invalidActionCount += 1;
+          collector.recordPolicyViolation("Blocked network destination", {
+            ruleId:
+              error instanceof NetworkPolicyError
+                ? error.ruleId
+                : "network.destination",
+            url: route.request().url(),
+            method: route.request().method(),
+          });
+          await route.abort("blockedbyclient");
+        }
         return;
       }
       invalidActionCount += 1;
@@ -499,6 +593,7 @@ export async function runBrowserScenario(
         await executeStep(
           page,
           policy,
+          target,
           step,
           Math.min(scenario.timeouts.stepMs, remainingMs),
         );
@@ -507,8 +602,7 @@ export async function runBrowserScenario(
           step.action !== "assert_absent" &&
           "target" in step
         ) {
-          const defectId = await page
-            .getByTestId(step.target)
+          const defectId = await locateStep(page, step)
             .first()
             .getAttribute("data-defect-id")
             .catch(() => null);
@@ -603,7 +697,10 @@ export async function runBrowserScenario(
         }
 
         interrupted = true;
-        if (error instanceof PolicyViolationError) {
+        if (
+          error instanceof PolicyViolationError ||
+          error instanceof NetworkPolicyError
+        ) {
           invalidActionCount += 1;
           collector.recordPolicyViolation(error.message, {
             action: step.action,

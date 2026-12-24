@@ -7,7 +7,7 @@
 
 AI Frontend Quality Agent проверяет frontend в настоящем браузере Chromium: выполняет сценарии, находит дефекты и сохраняет доказательства. Детерминированные результаты отделены от AI-объяснений, поэтому подтверждённый finding всегда связан с evidence конкретного запуска.
 
-Приложение работает со встроенным учебным сайтом `demo-inventory` и содержит 40 готовых сценариев.
+Приложение включает учебный сайт `demo-inventory`, 40 готовых сценариев, визуальный конструктор пользовательских сценариев и настройку внешних targets в desktop-версии.
 
 **[Полное руководство пользователя](docs/user-guide.md)** — подробные инструкции по всем проверкам, собственным сценариям, подключению AI, отчётам, метрикам, API и решению проблем.
 **[Презентация для широкой аудитории (PDF)](presentations/general-audience.pdf)** — наглядное объяснение продукта, его возможностей и используемых технологий без требования технических знаний.
@@ -25,7 +25,14 @@ AI Frontend Quality Agent проверяет frontend в настоящем бр
 - локальные traces и Langfuse: model, prompt version, tokens, latency и estimated cost;
 - eval-метрики: TP/FP/FN, precision, recall, evidence coverage, flaky rate и p50/p95;
 - target/action allowlists, redaction секретов, rate limits и AI-бюджеты;
-- интерфейс на русском и английском, локальный запуск и Docker Compose.
+- интерфейс на русском и английском, локальный запуск, Docker Compose и Windows desktop installer;
+- визуальная библиотека сценариев и versioned external targets с DNS/IP policy;
+
+### Desktop для Windows
+
+Готовый установщик публикуется в [GitHub Releases](https://github.com/Nosafi/FeSkillAgent/releases). Скачайте `FeSkillAgent-Setup-<version>-x64.exe`, запустите его и следуйте инструкциям установщика. Node.js, pnpm, Docker и отдельный Chromium не требуются.
+
+Desktop хранит настройки, сценарии, SQLite и отчёты в `%APPDATA%/Frontend Quality Agent`. API keys шифруются через Windows/Electron safeStorage. Поддерживаются формы сценариев, OpenAI-compatible AI и явно разрешённые внешние targets.
 
 ### Быстрый запуск через Docker
 
@@ -93,7 +100,7 @@ pnpm web:dev
 
 AI Frontend Quality Agent checks a frontend in real Chromium: it executes scenarios, detects defects, and stores supporting evidence. Deterministic results are separated from AI explanations, so every confirmed finding is linked to evidence from the same run.
 
-The application includes the `demo-inventory` training target and 40 ready-to-run scenarios.
+The application includes the `demo-inventory` training target, 40 ready-to-run scenarios, a visual custom-scenario builder, and configurable external targets in the desktop app.
 
 **[Complete user guide](docs/user-guide.md)** — detailed instructions for all checks, custom scenarios, AI providers, reports, metrics, API, and troubleshooting. The guide is currently available in Russian.
 **[General-audience presentation (PDF)](presentations/general-audience.pdf)** — a visual, non-technical introduction to the product, its functionality, and its technologies. The presentation is currently available in Russian.
@@ -111,7 +118,14 @@ The application includes the `demo-inventory` training target and 40 ready-to-ru
 - local and Langfuse traces with model, prompt version, tokens, latency, and estimated cost;
 - TP/FP/FN, precision, recall, evidence coverage, flaky rate, and p50/p95 eval metrics;
 - target/action allowlists, secret redaction, rate limits, and AI budgets;
-- Russian and English UI, local development, and Docker Compose.
+- Russian and English UI, local development, Docker Compose, and a Windows desktop installer;
+- visual scenario library and versioned external targets with DNS/IP policy;
+
+### Windows desktop
+
+Download `FeSkillAgent-Setup-<version>-x64.exe` from [GitHub Releases](https://github.com/Nosafi/FeSkillAgent/releases) and run the installer. Node.js, pnpm, Docker, and a separate Chromium installation are not required.
+
+Desktop settings, scenarios, SQLite, and reports live under `%APPDATA%/Frontend Quality Agent`. API keys are encrypted with OS-backed Electron safeStorage. The app includes scenario forms, OpenAI-compatible AI settings, and explicitly allowlisted external targets.
 
 ### Quick start with Docker
 
@@ -197,3 +211,4 @@ Browser-тесты самостоятельно запускают необхо�
 - [Безопасность / Security](docs/security.md)
 - [Метрики и методика / Evaluation](docs/evaluation.md)
 - [Ограничения / Limitations](docs/limitations.md)
+- [Desktop implementation и критерии проверки](docs/desktop-implementation-plan.md)

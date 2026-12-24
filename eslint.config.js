@@ -14,10 +14,22 @@ export default tseslint.config(
       "**/test-results/**",
       ".agents/**",
       "artifacts/**",
+      "release/**",
+      "desktop-release/**",
     ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{js,mjs,cjs}"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
   {
     files: ["**/*.{ts,tsx,mts}"],
     languageOptions: {

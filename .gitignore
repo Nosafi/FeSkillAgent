@@ -12,6 +12,8 @@ artifacts/*
 playwright-report/
 test-results/
 coverage/
+release/
+desktop-release/
 .verification/
 .DS_Store
 Thumbs.db

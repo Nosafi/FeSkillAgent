@@ -8,6 +8,8 @@ minimumReleaseAgeExclude:
   - ai@7.1.18
 allowBuilds:
   esbuild: true
+  electron: true
+  electron-winstaller: true
 peerDependencyRules:
   allowedVersions:
     chokidar: 6.0.0

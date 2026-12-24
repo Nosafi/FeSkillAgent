@@ -13,11 +13,13 @@ async function proxy(
   const method = request.method;
   const body =
     method === "GET" || method === "HEAD" ? undefined : await request.text();
+  const token = process.env.RUNNER_API_TOKEN;
   const response = await fetch(target, {
     method,
     ...(body !== undefined ? { body } : {}),
     headers: {
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     cache: "no-store",
   });
@@ -31,4 +33,4 @@ async function proxy(
   return new NextResponse(response.body, { status: response.status, headers });
 }
 
-export { proxy as GET, proxy as POST };
+export { proxy as GET, proxy as POST, proxy as DELETE };

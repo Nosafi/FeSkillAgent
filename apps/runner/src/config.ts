@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { AllowedTarget } from "@feqa/browser";
+import { targetConfigSchema } from "@feqa/contracts";
 
 const workspaceRoot = path.resolve(import.meta.dirname, "../../..");
 
@@ -11,6 +12,7 @@ export interface RunnerConfig {
   evalReportPath: string;
   goldenPath: string;
   additionalGoldenPaths: string[];
+  userScenariosDirectory?: string;
   publicDemo: boolean;
   allowCustomScenarios: boolean;
   allowPaidAi: boolean;
@@ -20,6 +22,7 @@ export interface RunnerConfig {
   aiMaxCostUsd?: number;
   aiGlobalBudgetUsd?: number;
   trustProxy: boolean;
+  apiToken?: string;
   targets: AllowedTarget[];
 }
 
@@ -32,6 +35,21 @@ export function loadConfig(): RunnerConfig {
   };
   const aiMaxCostUsd = optionalNumber(process.env.AI_MAX_COST_USD);
   const aiGlobalBudgetUsd = optionalNumber(process.env.AI_GLOBAL_BUDGET_USD);
+  const customTargets: AllowedTarget[] = process.env.RUNNER_TARGETS_JSON
+    ? targetConfigSchema
+        .array()
+        .parse(JSON.parse(process.env.RUNNER_TARGETS_JSON))
+        .map((target) => ({
+          id: target.id,
+          baseUrl: target.baseUrl,
+          allowedNavigations: target.allowedNavigations,
+          allowPrivateNetwork: target.allowPrivateNetwork,
+          timeoutMs: target.timeoutMs,
+        }))
+    : [];
+  if (customTargets.some((target) => target.id === "demo-inventory")) {
+    throw new Error("demo-inventory target ID is reserved");
+  }
   return {
     host: process.env.RUNNER_HOST ?? "127.0.0.1",
     port: Number(process.env.RUNNER_PORT ?? 8787),
@@ -50,6 +68,17 @@ export function loadConfig(): RunnerConfig {
     additionalGoldenPaths: [
       path.join(workspaceRoot, "evals", "golden", "week-4", "scenarios.json"),
     ],
+    ...(process.env.RUNNER_USER_SCENARIOS_DIRECTORY
+      ? { userScenariosDirectory: process.env.RUNNER_USER_SCENARIOS_DIRECTORY }
+      : !publicDemo
+        ? {
+            userScenariosDirectory: path.join(
+              workspaceRoot,
+              "artifacts",
+              "scenarios",
+            ),
+          }
+        : {}),
     publicDemo,
     allowCustomScenarios:
       !publicDemo && process.env.ALLOW_CUSTOM_SCENARIOS !== "false",
@@ -62,11 +91,16 @@ export function loadConfig(): RunnerConfig {
     ...(aiMaxCostUsd !== undefined ? { aiMaxCostUsd } : {}),
     ...(aiGlobalBudgetUsd !== undefined ? { aiGlobalBudgetUsd } : {}),
     trustProxy: process.env.TRUST_PROXY === "true",
+    ...(process.env.RUNNER_API_TOKEN
+      ? { apiToken: process.env.RUNNER_API_TOKEN }
+      : {}),
     targets: [
       {
         id: "demo-inventory",
         baseUrl: process.env.DEMO_TARGET_URL ?? "http://127.0.0.1:5173",
+        allowPrivateNetwork: true,
       },
+      ...customTargets,
     ],
   };
 }

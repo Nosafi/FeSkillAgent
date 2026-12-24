@@ -6,12 +6,15 @@
 
 ### 1. Область проверки и target policy
 
-- Единственный настроенный target — встроенный учебный `demo-inventory`.
+- Developer console и Docker по умолчанию используют только встроенный учебный `demo-inventory`.
+- Desktop поддерживает versioned пользовательские targets; `demo-inventory` остаётся встроенным и зарезервированным target.
 - Неизвестный `targetId` отклоняется до запуска браузера.
-- Навигация разрешена только внутри origin настроенного target и только для path из `allowedNavigations`.
+- Навигация разрешена только внутри origin настроенного target и только для path из `allowedNavigations` сценария и target.
 - Разрешены только HTTP и HTTPS. URL с логином, паролем или другим protocol отклоняются.
-- Redirect на внешний origin блокируется.
-- Произвольные production URL, авторизация с реальными учётными данными и persistent writes вне demo не входят в поддерживаемую модель выполнения.
+- Каждый redirect разрешается вручную с повторной origin/path/DNS-проверкой; Chromium открывает только проверенный final URL.
+- Private, loopback и link-local addresses для пользовательских targets блокируются по умолчанию; localhost требует явного `allowPrivateNetwork`.
+- DNS resolution повторяется для browser requests, что ограничивает DNS rebinding.
+- Production authentication, реальные credentials и persistent writes не входят в текущую модель внешних targets.
 
 ### 2. Действия браузера и сетевые запросы
 
@@ -29,8 +32,9 @@
 
 - действие должно входить в `allowedActions`;
 - действие или пара `action:target` не должны входить в `forbiddenActions`;
-- элементы выбираются по стабильному `data-testid`, а не произвольным CSS-селекторам;
-- generated JavaScript, shell-команды, GitHub writes и automatic PR не выполняются;
+- элементы по умолчанию выбираются по стабильному `data-testid`; scenario schema `1.1` дополнительно поддерживает typed `role+name`, `label`, `text` и валидируемые CSS selectors;
+- arbitrary JavaScript, shell-команды, GitHub writes и automatic PR не выполняются;
+- downloads отключены в browser context, browser permissions не выдаются;
 - внешние browser network requests прерываются и сохраняются как policy violations;
 - запрещённое действие блокируется до перехода, заполнения поля или сетевого запроса.
 
@@ -148,26 +152,39 @@ Per-run сравнение estimated cost происходит после отв
 7. Не полагайтесь на `.gitignore` как на замену secret scanning или проверке перед commit.
 8. Не рассматривайте текущую network policy как универсальную SSRF/DNS-защиту для произвольных remote targets.
 
+### 11. Desktop-изоляция и локальные сервисы
+
+- Electron renderer работает с `contextIsolation`, sandbox и выключенным `nodeIntegration`.
+- Preload предоставляет только typed IPC bridge без filesystem и Node.js capabilities.
+- Embedded demo, runner и Web UI используют случайные loopback-порты; runner API защищён per-session Bearer token.
+- Desktop configuration хранится в versioned userData, API keys шифруются через `safeStorage` и не возвращаются renderer.
+- Target test и history maintenance доступны только token-защищённому desktop runner.
+- Внешние target URLs, selectors и scenarios проходят те же strict contracts, что и developer mode.
+
 ## English
 
 This document describes the actual AI Frontend Quality Agent security controls and its safe operating boundaries. See the [user guide](user-guide.md) for configuration instructions and [limitations.md](limitations.md) for product scope.
 
 ### 1. Target policy
 
-- The only configured target is the bundled fictional `demo-inventory` fixture.
+- Developer console and Docker default to the bundled fictional `demo-inventory` fixture.
+- Desktop supports versioned user targets while `demo-inventory` remains built in and reserved.
 - Unknown target IDs are rejected before browser launch.
-- Navigation is restricted to the target origin and paths in `allowedNavigations`.
+- Navigation is restricted to the target origin and paths allowed by both scenario and target.
 - Only HTTP and HTTPS are accepted. URL credentials and other protocols are rejected.
-- Redirects to an external origin are blocked.
-- Arbitrary production URLs, real authentication credentials, and persistent writes outside the demo are outside the supported execution model.
+- Every redirect is resolved manually with origin, path, and DNS checks before Chromium opens the verified final URL.
+- Private, loopback, and link-local addresses are blocked by default for user targets; localhost requires explicit `allowPrivateNetwork`.
+- DNS resolution is repeated for browser requests to reduce DNS-rebinding exposure.
+- Production authentication, real credentials, and persistent writes remain outside the external-target model.
 
 ### 2. Browser actions and network requests
 
 Scenarios support only `navigate`, `click`, `fill`, `assert_visible`, `assert_absent`, `assert_text`, and `reload`.
 
 - Every action must be in `allowedActions` and must not be forbidden directly or as `action:target`.
-- Elements are selected through stable `data-testid` values rather than arbitrary CSS selectors.
+- Elements use stable `data-testid` by default; scenario schema `1.1` also supports typed `role+name`, `label`, `text`, and validated CSS selectors.
 - Generated JavaScript, shell execution, GitHub writes, and automatic PRs are not executed.
+- Downloads are disabled in the browser context and browser permissions are denied.
 - External browser requests are aborted and recorded as policy violations.
 - Forbidden actions are blocked before navigation, input, or network execution.
 
@@ -250,3 +267,12 @@ Cost enforcement depends on provider token usage and configured input/output pri
 - The runner API has no user authentication or multi-user authorization.
 
 Keep the service local or behind a controlled access layer, do not expose the API directly to the internet, use fictional data and restricted API keys, configure provider-side spending limits, protect artifacts and traces, and do not treat `.gitignore` as a substitute for secret scanning. The current network policy is not a general-purpose SSRF/DNS defense for arbitrary remote targets.
+
+### 11. Desktop isolation and local services
+
+- Electron renderer uses context isolation, sandboxing, and disabled Node integration.
+- Preload exposes only a typed IPC bridge without filesystem or Node.js capabilities.
+- Embedded demo, runner, and Web UI use random loopback ports; runner API requires a per-session Bearer token.
+- Desktop configuration lives in versioned userData, API keys are encrypted with `safeStorage`, and plaintext keys never return to the renderer.
+- Target testing and history maintenance require the protected desktop runner.
+- External targets, selectors, and scenarios use the same strict contracts as developer mode.

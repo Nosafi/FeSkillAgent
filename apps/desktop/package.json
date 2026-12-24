@@ -1,0 +1,32 @@
+{
+  "name": "@feqa/desktop",
+  "version": "0.1.1",
+  "description": "Evidence-based frontend quality desktop application",
+  "author": "FeSkillAgent contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nosafi/FeSkillAgent.git"
+  },
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "dev": "electron .",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@feqa/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

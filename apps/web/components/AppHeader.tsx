@@ -21,6 +21,8 @@ export function AppHeader({
       </Link>
       <nav aria-label="Primary">
         <Link href="/">{t.runs}</Link>
+        <Link href="/scenarios">{t.scenarioLibrary}</Link>
+        <Link href="/settings">{t.settings}</Link>
         <Link href="/metrics">{t.metrics}</Link>
         <button
           type="button"
