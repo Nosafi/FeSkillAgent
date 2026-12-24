@@ -3,6 +3,10 @@
   "version": "0.1.1",
   "description": "Evidence-based frontend quality desktop application",
   "author": "FeSkillAgent contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nosafi/FeSkillAgent.git"
+  },
   "private": true,
   "type": "module",
   "main": "dist/main.js",

@@ -14,7 +14,7 @@
     "demo:build": "pnpm --filter @feqa/demo-app build",
     "demo:up": "docker compose up --build",
     "desktop:dev": "pnpm build && pnpm --filter @feqa/desktop dev",
-    "desktop:build": "pnpm build && node scripts/package-desktop.mjs && pnpm --filter @feqa/desktop exec electron-builder --config electron-builder.yml",
+    "desktop:build": "pnpm build && node scripts/package-desktop.mjs && pnpm --filter @feqa/desktop exec electron-builder --config electron-builder.yml --publish never",
     "desktop:release": "pnpm desktop:build",
     "desktop:test": "pnpm --filter @feqa/desktop test && pnpm --filter @feqa/desktop test:browser",
     "desktop:smoke": "node scripts/smoke-desktop.mjs",
