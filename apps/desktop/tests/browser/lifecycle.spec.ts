@@ -13,6 +13,7 @@ test("desktop cancellation and rerun preserve run history", async () => {
   });
   try {
     const page = await application.firstWindow();
+    console.log("lifecycle: launched");
     await page.waitForURL(/^http:\/\/127\.0\.0.1:\d+\/?$/, {
       timeout: 90_000,
     });
@@ -23,10 +24,12 @@ test("desktop cancellation and rerun preserve run history", async () => {
     await page.waitForURL(/\/runs\/[a-f0-9-]+/);
     const originalUrl = page.url();
     await page.getByRole("button", { name: "Cancel run" }).click();
+    console.log("lifecycle: cancel clicked");
     await expect(page.locator(".status-cancelled")).toBeVisible({
       timeout: 30_000,
     });
     await page.getByTestId("rerun-run").click();
+    console.log("lifecycle: rerun clicked");
     await expect(page).not.toHaveURL(originalUrl);
     await expect(page.locator(".metric-grid")).toContainText("passed", {
       timeout: 60_000,
@@ -36,7 +39,9 @@ test("desktop cancellation and rerun preserve run history", async () => {
     );
     expect(original.ok()).toBe(true);
     expect((await original.json()).status).toBe("cancelled");
+    console.log("lifecycle: assertions complete");
   } finally {
+    console.log("lifecycle: closing app");
     await application.close();
   }
 });
