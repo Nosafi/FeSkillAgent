@@ -108,7 +108,7 @@ jobs:
             "release/FeSkillAgent-Setup-$env:DESKTOP_VERSION-x64.exe",
             "release/SHA256SUMS.txt",
             "--title", $env:GITHUB_REF_NAME,
-            "--generate-notes"
+            "--notes-file", "docs/desktop-release-notes.md"
           )
           if ($env:GITHUB_REF_NAME -like "*preview*") { $args += "--prerelease" }
           & gh @args
