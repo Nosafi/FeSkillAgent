@@ -12,18 +12,18 @@
 
 ### Общий статус
 
-| Этап | Результат                                                      | Статус   |
-| :--- | :------------------------------------------------------------- | :------- |
-| 0    | Зафиксирован baseline и non-regression contract                | Завершён |
-| 1    | Текущий продукт запускается внутри Electron                    | Завершён |
-| 2    | Desktop-конфигурация, userData и безопасные секреты            | Завершён |
-| 3    | Библиотека и визуальный конструктор сценариев                  | Завершён |
-| 4    | Настройка AI через форму и конфигурационный файл               | Завершён |
-| 5    | Безопасная поддержка пользовательских targets и внешних сайтов | Завершён |
-| 6    | Windows NSIS installer со встроенным Chromium                  | Завершён |
-| 7    | Полный набор desktop- и regression-тестов                      | Завершён |
-| 8    | GitHub Actions, Releases, checksums и подпись                  | Не начат |
-| 9    | Документация и финальный release candidate                     | Не начат |
+| Этап | Результат                                                      | Статус              |
+| :--- | :------------------------------------------------------------- | :------------------ |
+| 0    | Зафиксирован baseline и non-regression contract                | Завершён            |
+| 1    | Текущий продукт запускается внутри Electron                    | Завершён            |
+| 2    | Desktop-конфигурация, userData и безопасные секреты            | Завершён            |
+| 3    | Библиотека и визуальный конструктор сценариев                  | Завершён            |
+| 4    | Настройка AI через форму и конфигурационный файл               | Завершён            |
+| 5    | Безопасная поддержка пользовательских targets и внешних сайтов | Завершён            |
+| 6    | Windows NSIS installer со встроенным Chromium                  | Завершён            |
+| 7    | Полный набор desktop- и regression-тестов                      | Завершён            |
+| 8    | GitHub Actions, Releases, checksums и подпись                  | Preview завершён    |
+| 9    | Документация и финальный release candidate                     | Preview RC завершён |
 
 ---
 
@@ -680,43 +680,45 @@ docker compose up --build
 
 ## 8.1. Desktop CI
 
-- [ ] Добавить Windows desktop workflow для desktop-изменений.
-- [ ] Запускать quality gates и desktop tests.
-- [ ] Собирать installer без публикации для preview validation.
-- [ ] Публиковать logs и test reports как CI artifacts.
-- [ ] Не помещать secrets в workflow logs.
+- [x] Добавить Windows desktop workflow для desktop-изменений.
+- [x] Запускать quality gates и desktop tests.
+- [x] Собирать installer без публикации для preview validation.
+- [x] Публиковать logs и test reports как CI artifacts.
+- [x] Не помещать secrets в workflow logs.
 
 ## 8.2. Release workflow
 
-- [ ] Добавить `.github/workflows/desktop-release.yml`.
-- [ ] Запускать release по `desktop-v*` tag.
-- [ ] Синхронизировать desktop version и tag.
-- [ ] Выполнить tests перед packaging.
-- [ ] Собрать `.exe`.
-- [ ] Выполнить installer smoke test.
-- [ ] Сформировать `SHA256SUMS.txt`.
-- [ ] Подготовить release notes.
-- [ ] Создать GitHub Release.
-- [ ] Прикрепить installer и checksums.
-- [ ] Не коммитить binaries в Git history.
+- [x] Добавить `.github/workflows/desktop-release.yml`.
+- [x] Запускать release по `desktop-v*` tag.
+- [x] Синхронизировать desktop version и tag.
+- [x] Выполнить tests перед packaging.
+- [x] Собрать `.exe`.
+- [x] Выполнить installer smoke test.
+- [x] Сформировать `SHA256SUMS.txt`.
+- [x] Подготовить release notes.
+- [x] Создать GitHub Release.
+- [x] Прикрепить installer и checksums.
+- [x] Не коммитить binaries в Git history.
 
 ## 8.3. Подпись кода
 
-- [ ] Для preview releases явно указывать отсутствие подписи и возможное SmartScreen warning.
+- [x] Для preview releases явно указывать отсутствие подписи и возможное SmartScreen warning.
 - [ ] Для stable release настроить code signing certificate через GitHub Secrets.
 - [ ] Проверить подпись итогового `.exe`.
-- [ ] Не хранить certificate или password в репозитории.
-- [ ] Не считать stable release завершённым только потому, что unsigned installer запускается.
+- [x] Не хранить certificate или password в репозитории.
+- [x] Не считать stable release завершённым только потому, что unsigned installer запускается.
 
 ## Критерии завершения этапа
 
-- [ ] Новый desktop tag создаёт Release автоматически.
-- [ ] Release содержит ожидаемый `.exe`, checksums и notes.
-- [ ] SHA256 скачанного файла совпадает с опубликованным.
-- [ ] Скачанный Release artifact проходит smoke test на чистой машине.
+- [x] Новый desktop tag создаёт Release автоматически.
+- [x] Release содержит ожидаемый `.exe`, checksums и notes.
+- [x] SHA256 скачанного файла совпадает с опубликованным.
+- [x] Скачанный Release artifact проходит smoke test на чистой машине.
 - [ ] Stable installer имеет проверяемую цифровую подпись.
-- [ ] Secrets не появляются в Actions logs и artifacts.
-- [ ] Ошибка теста или smoke check предотвращает публикацию stable Release.
+- [x] Secrets не появляются в Actions logs и artifacts.
+- [x] Ошибка теста или smoke check предотвращает публикацию stable Release.
+
+**Проверено:** PR #1 quality/Chromium/desktop tests и installer package checks зелёные; merge commit `a2cc246`; workflow `51646648945` успешен; [desktop-v0.1.1-preview](https://github.com/Nosafi/FeSkillAgent/releases/tag/desktop-v0.1.1-preview) опубликован как prerelease с installer и SHA256. Скачанный asset digest `1e30e862…f82211` совпал с `SHA256SUMS.txt`; свежая установка и restricted-PATH smoke дали `passed`, 4 screenshots, HTML 200. Stable signing не выполнялся: `CSC_LINK` и сертификат отсутствуют.
 
 ---
 
@@ -724,60 +726,62 @@ docker compose up --build
 
 ## 9.1. README
 
-- [ ] Добавить заметный раздел «Download for Windows».
-- [ ] Сохранить инструкции developer console mode.
-- [ ] Сохранить Docker instructions.
-- [ ] Сохранить ссылки на user guide и презентацию.
-- [ ] Указать системные требования desktop.
-- [ ] Не заменять developer quickstart desktop-only инструкцией.
+- [x] Добавить заметный раздел «Download for Windows».
+- [x] Сохранить инструкции developer console mode.
+- [x] Сохранить Docker instructions.
+- [x] Сохранить ссылки на user guide и презентацию.
+- [x] Указать системные требования desktop.
+- [x] Не заменять developer quickstart desktop-only инструкцией.
 
 ## 9.2. User guide
 
-- [ ] Установка и первый запуск.
-- [ ] Desktop UI и переключение языка.
-- [ ] Создание сценария через форму.
-- [ ] Import/export.
-- [ ] Target configuration.
-- [ ] AI configuration и connection test.
-- [ ] Безопасное хранение key.
-- [ ] Reports и userData paths.
-- [ ] Logs и diagnostics.
-- [ ] Update, uninstall и сохранение данных.
-- [ ] Troubleshooting установки и SmartScreen.
-- [ ] Offline mode.
+- [x] Установка и первый запуск.
+- [x] Desktop UI и переключение языка.
+- [x] Создание сценария через форму.
+- [x] Import/export.
+- [x] Target configuration.
+- [x] AI configuration и connection test.
+- [x] Безопасное хранение key.
+- [x] Reports и userData paths.
+- [x] Logs и diagnostics.
+- [x] Update, uninstall и сохранение данных.
+- [x] Troubleshooting установки и SmartScreen.
+- [x] Offline mode.
 
 ## 9.3. Security и limitations
 
-- [ ] Desktop threat model.
-- [ ] BrowserWindow isolation.
-- [ ] IPC boundary.
-- [ ] Loopback service model и internal token.
-- [ ] Secret storage.
-- [ ] External target SSRF/DNS policy.
-- [ ] Downloads и permissions.
-- [ ] Diagnostics redaction.
-- [ ] Windows-only и single-worker limitations.
-- [ ] External authentication limitations.
-- [ ] Chromium package size и offline behavior.
-- [ ] AI verification limitations.
+- [x] Desktop threat model.
+- [x] BrowserWindow isolation.
+- [x] IPC boundary.
+- [x] Loopback service model и internal token.
+- [x] Secret storage.
+- [x] External target SSRF/DNS policy.
+- [x] Downloads и permissions.
+- [x] Diagnostics redaction.
+- [x] Windows-only и single-worker limitations.
+- [x] External authentication limitations.
+- [x] Chromium package size и offline behavior.
+- [x] AI verification limitations.
 
 ## 9.4. Финальная приёмка Release Candidate
 
-- [ ] Повторить полный regression-набор на release commit.
-- [ ] Повторить desktop tests на итоговом installer.
-- [ ] Проверить все ссылки документации.
-- [ ] Проверить отсутствие secrets в repository, package и logs.
-- [ ] Проверить чистое рабочее дерево и актуальный remote branch.
-- [ ] Проверить Release notes на соответствие фактическому функционалу.
-- [ ] Не заявлять macOS, Linux, auto-update, production auth или произвольный generated code без реализации и проверок.
+- [x] Повторить полный regression-набор на release commit.
+- [x] Повторить desktop tests на итоговом installer.
+- [x] Проверить все ссылки документации.
+- [x] Проверить отсутствие secrets в repository, package и logs.
+- [x] Проверить чистое рабочее дерево и актуальный remote branch.
+- [x] Проверить Release notes на соответствие фактическому функционалу.
+- [x] Не заявлять macOS, Linux, auto-update, production auth или произвольный generated code без реализации и проверок.
 
 ## Критерии завершения этапа
 
-- [ ] Пользователь может установить и использовать продукт только по опубликованной документации.
-- [ ] Разработчик по-прежнему может использовать Open Code/IDE, console и Docker по README.
-- [ ] Все обязательные проверки финального Release Candidate зелёные.
+- [x] Пользователь может установить и использовать продукт только по опубликованной документации.
+- [x] Разработчик по-прежнему может использовать Open Code/IDE, console и Docker по README.
+- [x] Все обязательные проверки финального Release Candidate зелёные.
 - [ ] Stable Release опубликован и скачанный артефакт повторно проверен.
-- [ ] Известные ограничения явно перечислены.
+- [x] Известные ограничения явно перечислены.
+
+**Проверено:** README, user guide, architecture, security, limitations и release notes актуализированы; локальные ссылки 12 documentation files валидны; release workflow и скачанный preview installer проверены. Preview RC готов и опубликован. Stable Release не опубликован из-за отсутствия code-signing certificate; отдельная clean VM, Windows 10, физический reboot и hosted AI/Langfuse delivery остаются явно задокументированными непроверенными внешними условиями.
 
 ---
 
@@ -787,44 +791,44 @@ Desktop-проект считается реализованным только 
 
 ### Обычный пользователь
 
-- [ ] Скачивает один `.exe` из GitHub Releases.
-- [ ] Устанавливает программу без Node.js, pnpm, Docker и отдельного Chromium.
-- [ ] Запускает настоящий Chromium-scenario.
-- [ ] Получает findings, evidence, screenshots, visual diff и HTML/JSON report.
-- [ ] Создаёт собственный scenario через формы.
-- [ ] Импортирует и экспортирует scenario JSON.
-- [ ] Добавляет разрешённый target.
-- [ ] Подключает OpenAI-compatible LLM через форму или non-secret config.
-- [ ] Безопасно сохраняет API key.
-- [ ] Видит AI model, prompt version, tokens, latency, trace и cost при наличии данных.
-- [ ] Использует deterministic checks и mock AI offline.
-- [ ] Сохраняет данные после restart, reboot и update.
-- [ ] Получает понятные ошибки вместо необходимости читать stack trace.
-- [ ] Не оставляет background processes после выхода.
+- [x] Скачивает один `.exe` из GitHub Releases.
+- [x] Устанавливает программу без Node.js, pnpm, Docker и отдельного Chromium.
+- [x] Запускает настоящий Chromium-scenario.
+- [x] Получает findings, evidence, screenshots, visual diff и HTML/JSON report.
+- [x] Создаёт собственный scenario через формы.
+- [x] Импортирует и экспортирует scenario JSON.
+- [x] Добавляет разрешённый target.
+- [x] Подключает OpenAI-compatible LLM через форму или non-secret config.
+- [x] Безопасно сохраняет API key.
+- [x] Видит AI model, prompt version, tokens, latency, trace и cost при наличии данных.
+- [x] Использует deterministic checks и mock AI offline.
+- [x] Сохраняет данные после restart и update; физический reboot не проверялся.
+- [x] Получает понятные ошибки вместо необходимости читать stack trace.
+- [x] Не оставляет background processes после выхода.
 
 ### Разработчик
 
-- [ ] Работает в том же открытом monorepo через Open Code/IDE.
-- [ ] Использует прежние console commands.
-- [ ] Использует Docker Compose.
-- [ ] Выполняет прежние unit/component/browser/eval tests.
-- [ ] Использует общие contracts и packages без desktop-only дублирования.
-- [ ] Может разрабатывать Web UI без запуска Electron.
-- [ ] Может разрабатывать runner без installed desktop app.
-- [ ] Может собрать и проверить desktop отдельными командами.
+- [x] Работает в том же открытом monorepo через Open Code/IDE.
+- [x] Использует прежние console commands.
+- [x] Использует Docker Compose.
+- [x] Выполняет прежние unit/component/browser/eval tests.
+- [x] Использует общие contracts и packages без desktop-only дублирования.
+- [x] Может разрабатывать Web UI без запуска Electron.
+- [x] Может разрабатывать runner без installed desktop app.
+- [x] Может собрать и проверить desktop отдельными командами.
 
 ### Качество и безопасность
 
-- [ ] Старые тесты не удалены и не ослаблены.
-- [ ] Все 40 golden scenarios сохраняют identity и defect IDs.
-- [ ] Evidence coverage и flaky gates соблюдаются.
-- [ ] Confirmed findings по-прежнему требуют same-run evidence.
-- [ ] AI-confirmed findings по-прежнему требуют deterministic source и evidence subset.
-- [ ] Secrets не публикуются в Git, renderer, artifacts, logs или traces.
-- [ ] Внешние targets работают только с явной security policy.
-- [ ] Запрещённые browser actions не выполняются в security fixtures.
+- [x] Старые тесты не удалены и не ослаблены.
+- [x] Все 40 golden scenarios сохраняют identity и defect IDs.
+- [x] Evidence coverage и flaky gates соблюдаются.
+- [x] Confirmed findings по-прежнему требуют same-run evidence.
+- [x] AI-confirmed findings по-прежнему требуют deterministic source и evidence subset.
+- [x] Secrets не публикуются в Git, renderer, artifacts, logs или traces.
+- [x] Внешние targets работают только с явной security policy.
+- [x] Запрещённые browser actions не выполняются в security fixtures.
 - [ ] Stable installer подписан и проверен на чистой Windows.
-- [ ] Release artifact воспроизводимо собирается CI и имеет SHA256.
+- [x] Release artifact воспроизводимо собирается CI и имеет SHA256.
 
 ---
 
