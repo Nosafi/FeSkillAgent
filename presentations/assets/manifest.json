@@ -1,0 +1,11 @@
+{
+  "apiRunId": "9146399e-994e-4528-9a79-0a823a1fac66",
+  "shots": {
+    "home": "web-home.png",
+    "demo": "demo-inventory.png",
+    "apiFinding": "web-api-finding.png",
+    "visualDiff": "web-visual-diff.png",
+    "metrics": "web-metrics.png",
+    "htmlReport": "html-report.png"
+  }
+}

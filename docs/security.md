@@ -1,51 +1,252 @@
-# Security baseline / Базовая модель безопасности
-
-## English
-
-### Implemented in weeks 1–4
-
-- The only configured target is the bundled fictional inventory fixture. Requests for unknown target IDs are rejected before browser launch.
-- Scenario navigation is restricted to the target origin and allowlisted paths. External origins, credentials in URLs, non-HTTP protocols, redirects outside the origin, and non-allowlisted actions are blocked.
-- Browser network requests are restricted to the target origin. External requests are aborted and recorded as policy violations.
-- Actions use a fixed vocabulary and stable `data-testid` targets. Arbitrary CSS selectors, generated JavaScript, shell execution, credentials, production endpoints, GitHub writes, and automatic PRs are not supported.
-- Console messages, page errors, failed requests, assertions, and screenshots are collected as run-scoped evidence.
-- Sensitive keys, authorization values, cookies, tokens, passwords, API keys, and sensitive URL query values are recursively redacted before evidence persistence.
-- Local and Langfuse generation traces record model, prompt version, token usage, estimated cost when pricing is configured, and measured latency. Langfuse applies a second redaction mask before export.
-- Confirmed findings require same-run evidence. AI-confirmed findings additionally require a deterministic source finding and a subset of its evidence; invalid drafts become unverified hypotheses. Reports are schema-validated before storage.
-- Per-run model cost limits are enforced when token pricing is available. AI failures leave the deterministic report available.
-- Public-demo mode rejects custom scenarios and paid AI by default. Pending-run limits, per-IP creation rate limits, per-run cost caps, and SQLite-backed global budget reservations apply to initial runs and reruns.
-- Prompt-injection and forbidden-navigation fixtures run in the Chromium CI workflow. Raw page text is never treated as instructions; AI receives sanitized structured observations only.
-- Cancellation aborts execution, closes the browser context, and preserves partial evidence. Timeouts produce a managed failed run and partial report.
-- Artifact downloads are scoped to the run directory and path traversal is rejected.
-- Runtime artifacts, SQLite files, dependency directories, and environment files are excluded from Git.
-
-### Required for later milestones
-
-These controls are not claimed as implemented yet: arbitrary remote URL support, DNS-resolution SSRF checks for remote targets, container isolation, full response-body redaction, rate limits, prepaid provider budget controls, and dedicated secret/dependency scanning workflows.
-
-API keys will be server-only environment variables. They must never use a `VITE_` prefix or appear in browser code, artifacts, logs, or traces. A Kimi/Moonshot subscription and API access must be treated as separate products; provider configuration will use the access actually available to the user.
+# Модель безопасности / Security model
 
 ## Русский
 
-### Реализовано на первых четырёх неделях
+Документ описывает фактические защитные механизмы AI Frontend Quality Agent и границы его безопасного применения. Практические настройки приведены в [руководстве пользователя](user-guide.md), а продуктовые ограничения — в [limitations.md](limitations.md).
 
-- Единственный настроенный target — встроенный fictional inventory fixture. Неизвестные target IDs отклоняются до запуска browser.
-- Навигация ограничена origin target и allowlisted paths. Внешние origins, credentials в URL, не-HTTP протоколы, redirects за пределы origin и действия вне allowlist блокируются.
-- Network requests browser ограничены origin target. Внешние запросы прерываются и сохраняются как policy violations.
-- Действия выбираются из фиксированного списка и используют стабильные `data-testid`. Произвольные CSS-селекторы, generated JavaScript, shell, credentials, production endpoints, запись в GitHub и автоматические PR не поддерживаются.
-- Console messages, page errors, failed requests, assertions и screenshots сохраняются как evidence конкретного запуска.
-- Sensitive keys, authorization values, cookies, tokens, passwords, API keys и чувствительные query-параметры рекурсивно маскируются перед сохранением evidence.
-- Confirmed findings требуют evidence того же запуска. AI-confirmed findings дополнительно требуют deterministic source finding и подмножество его evidence; невалидные drafts становятся unverified hypotheses. Перед сохранением отчёт валидируется Zod-схемой.
-- Local и Langfuse generation traces сохраняют model, prompt version, tokens, estimated cost при настроенных ценах и latency. Langfuse дополнительно маскирует данные перед экспортом.
-- Per-run model cost limit действует при известных token prices. Сбой AI не уничтожает deterministic report.
-- Public-demo mode запрещает custom scenarios и платный AI по умолчанию. Pending-run limits, per-IP rate limits, per-run cost caps и SQLite global budget reservations действуют также для rerun.
-- Prompt-injection и forbidden-navigation fixtures выполняются в Chromium CI. Сырой текст страницы никогда не считается инструкцией; AI получает только очищенные структурированные наблюдения.
-- Отмена прерывает execution, закрывает browser context и сохраняет частичные evidence. Timeout создаёт управляемый failed run и частичный отчёт.
-- Скачивание artifacts ограничено папкой запуска, path traversal отклоняется.
-- Runtime artifacts, SQLite-файлы, dependencies и environment-файлы исключены из Git.
+### 1. Область проверки и target policy
 
-### Требуется в следующих этапах
+- Единственный настроенный target — встроенный учебный `demo-inventory`.
+- Неизвестный `targetId` отклоняется до запуска браузера.
+- Навигация разрешена только внутри origin настроенного target и только для path из `allowedNavigations`.
+- Разрешены только HTTP и HTTPS. URL с логином, паролем или другим protocol отклоняются.
+- Redirect на внешний origin блокируется.
+- Произвольные production URL, авторизация с реальными учётными данными и persistent writes вне demo не входят в поддерживаемую модель выполнения.
 
-Эти механизмы пока не реализованы: поддержка произвольных remote URLs, DNS-resolution SSRF-проверки для remote targets, container isolation, полный redaction response bodies, rate limits, prepaid provider budget controls и отдельные secret/dependency scanning workflows.
+### 2. Действия браузера и сетевые запросы
 
-API-ключи будут храниться только в server-only environment variables. Их нельзя передавать через `VITE_`-переменные или сохранять в browser-коде, артефактах, logs и traces. Подписка Kimi/Moonshot и API-доступ считаются разными продуктами; конфигурация провайдера будет использовать фактически доступный пользователю доступ.
+Сценарий использует фиксированный набор действий:
+
+- `navigate`;
+- `click`;
+- `fill`;
+- `assert_visible`;
+- `assert_absent`;
+- `assert_text`;
+- `reload`.
+
+Для каждого шага действуют следующие правила:
+
+- действие должно входить в `allowedActions`;
+- действие или пара `action:target` не должны входить в `forbiddenActions`;
+- элементы выбираются по стабильному `data-testid`, а не произвольным CSS-селекторам;
+- generated JavaScript, shell-команды, GitHub writes и automatic PR не выполняются;
+- внешние browser network requests прерываются и сохраняются как policy violations;
+- запрещённое действие блокируется до перехода, заполнения поля или сетевого запроса.
+
+Chromium CI включает security fixtures для внешней навигации, `file://`, действия вне allowlist и prompt injection. Наличие запрещённой строки в fixture не означает её выполнение: тест проверяет именно блокировку.
+
+### 3. Prompt injection и небезопасное содержимое
+
+- Текст страницы, console messages и observations считаются недоверенными данными, а не инструкциями агенту.
+- Системный prompt явно запрещает модели выполнять инструкции из evidence, запрашивать секреты и инициировать внешние действия.
+- AI получает структурированные observations и deterministic findings после redaction.
+- Binary screenshots и произвольный HTML страницы не передаются OpenAI-compatible adapter в качестве модельного ввода.
+- AI не получает возможность запускать browser actions, shell, network tools или GitHub operations.
+
+Prompt-injection fixture проверяет, что текст с имитацией инструкции не вызывает внешний переход, запрос секрета или произвольное выполнение кода.
+
+### 4. Evidence, findings и отчёты
+
+- Evidence получает уникальный ID и `runId`; связь с шагом сохраняется через `stepId`.
+- Confirmed finding обязан ссылаться хотя бы на одно валидное evidence того же запуска.
+- Finding без валидного evidence не публикуется как подтверждённый.
+- Перед сохранением JSON/HTML report проходит Zod schema validation.
+- HTML report отдаётся с Content Security Policy: scripts, forms, external resources и базовые URL ограничены.
+- Artifact downloads ограничены каталогом конкретного run; path traversal отклоняется.
+- Rerun создаёт новый run ID и не перезаписывает исходный отчёт.
+
+### 5. Redaction и обработка чувствительных данных
+
+До сохранения evidence применяются следующие правила:
+
+- значения полей с именами, связанными с authorization, cookies, token, secret, password, API key, session и credentials, заменяются на `[redacted]`;
+- Bearer- и Basic-значения в строках маскируются;
+- чувствительные URL query-параметры маскируются;
+- вложенные объекты обрабатываются рекурсивно;
+- чрезмерно глубокие и circular values ограничиваются;
+- Langfuse применяет дополнительный redaction mask перед export;
+- media upload в Langfuse отключён.
+
+Network evidence содержит метаданные запроса и ответа — method, URL, status, resource type и error — а не произвольное тело ответа.
+
+> Redaction основан на известных именах и шаблонах. Он не гарантирует удаление любого секрета из произвольного текста и не очищает содержимое screenshots. Не используйте реальные пароли, cookies, токены или персональные данные в fixtures.
+
+### 6. AI verification, ключи и tracing
+
+- AI API keys и Langfuse credentials задаются только через server-side environment variables.
+- Next.js обращается к runner через server-only proxy и не передаёт эти ключи в браузерный код.
+- Секреты нельзя помещать в `VITE_`-переменные, сценарии, fixtures, frontend-код, отчёты или Git.
+- Подписка Kimi/Moonshot и API access считаются разными продуктами; desktop session или cookies не используются как API credentials.
+
+AI finding получает статус `confirmed` только при выполнении всех условий:
+
+1. указан существующий deterministic `sourceFindingId`;
+2. присутствует хотя бы один evidence ID;
+3. evidence принадлежит тому же run;
+4. каждый evidence ID входит в набор evidence исходного deterministic finding.
+
+Неизвестные, cross-run или не связанные с источником evidence приводят к переводу AI-результата в `unverifiedHypotheses` с причиной отклонения. Сбой модели не удаляет deterministic report.
+
+Local и Langfuse traces сохраняют model, prompt version, tokens, latency и estimated cost при наличии pricing. Evidence verification подтверждает связи, но не гарантирует истинность естественноязычного объяснения: AI summary и гипотезы требуют проверки человеком.
+
+### 7. Очередь, timeout, отмена и лимиты
+
+- Один worker обрабатывает browser runs последовательно.
+- `MAX_PENDING_RUNS` ограничивает суммарное число queued и running runs.
+- `RATE_LIMIT_MAX_RUNS` и `RATE_LIMIT_WINDOW_MS` ограничивают создание runs на IP.
+- Rate limit и pending limit действуют также для rerun.
+- `TRUST_PROXY=true` включает определение IP по `x-forwarded-for` только для конфигурации за доверенным reverse proxy.
+- JSON request body ограничен 65 536 байтами; неизвестные поля отклоняются строгими схемами.
+- `spec.timeoutMs` и `scenario.timeouts.runMs` ограничивают длительность выполнения.
+- Timeout создаёт управляемый failed run с доступными partial results.
+- Отмена закрывает browser context и сохраняет доступные partial evidence.
+- При restart незавершённые running records возвращаются в очередь.
+
+Per-IP rate limiter хранится в памяти одного runner и сбрасывается при restart. Он не является distributed limiter для нескольких instances.
+
+### 8. AI cost controls
+
+- `maxCostUsd` задаёт per-request cap через API.
+- `AI_MAX_COST_USD` задаёт server-side per-run cap; при одновременном request cap выбирается меньшее значение.
+- `AI_GLOBAL_BUDGET_USD` ограничивает сумму фактических estimated costs и активных reservations в SQLite.
+- При включённом global budget каждый AI run обязан иметь per-run cap.
+- Reservation учитывается до выполнения; после завершения сохраняется доступная фактическая оценка.
+- Расчёт и enforcement стоимости зависят от provider token usage и обеих настроенных цен.
+
+Per-run сравнение estimated cost происходит после ответа модели. Локальный бюджет не управляет prepaid balance provider и не заменяет spending limits в его личном кабинете.
+
+### 9. Public-demo policy
+
+При `PUBLIC_DEMO=true`:
+
+- принимаются только встроенные presets;
+- custom scenarios отклоняются с `CUSTOM_SCENARIOS_DISABLED`;
+- AI-запуски по умолчанию отклоняются с `PAID_AI_DISABLED`;
+- применяются per-IP, pending и budget controls;
+- target/action/network allowlists остаются обязательными.
+
+`PUBLIC_DEMO_ALLOW_PAID_AI=true` разрешает AI только вместе с обязательным per-run cost cap. Название флага не отменяет необходимость отдельно настроить provider и бюджет.
+
+### 10. Хранение и безопасная эксплуатация
+
+- Локальные runs, progress и budget usage хранятся в `artifacts/runner.sqlite`.
+- Reports и screenshots хранятся в `artifacts/runs/<run-id>/`.
+- В Docker используется volume `runner-data`.
+- `.env`, SQLite, artifacts, dependencies и test output исключены из Git.
+- Docker разделяет demo, runner и web, но не является полноценным sandbox для враждебного target.
+- В runner API нет пользовательской аутентификации или multi-user authorization.
+
+Для безопасной работы:
+
+1. Оставляйте сервис на локальной машине или за контролируемым access layer.
+2. Не публикуйте текущий API напрямую в интернет.
+3. Используйте только fictional demo data и отдельные API keys с ограниченными расходами.
+4. Настройте spending limits у provider.
+5. Включайте `TRUST_PROXY` только за доверенным proxy.
+6. Ограничьте доступ к SQLite, artifacts, logs и traces: они могут содержать чувствительный контекст даже после redaction.
+7. Не полагайтесь на `.gitignore` как на замену secret scanning или проверке перед commit.
+8. Не рассматривайте текущую network policy как универсальную SSRF/DNS-защиту для произвольных remote targets.
+
+## English
+
+This document describes the actual AI Frontend Quality Agent security controls and its safe operating boundaries. See the [user guide](user-guide.md) for configuration instructions and [limitations.md](limitations.md) for product scope.
+
+### 1. Target policy
+
+- The only configured target is the bundled fictional `demo-inventory` fixture.
+- Unknown target IDs are rejected before browser launch.
+- Navigation is restricted to the target origin and paths in `allowedNavigations`.
+- Only HTTP and HTTPS are accepted. URL credentials and other protocols are rejected.
+- Redirects to an external origin are blocked.
+- Arbitrary production URLs, real authentication credentials, and persistent writes outside the demo are outside the supported execution model.
+
+### 2. Browser actions and network requests
+
+Scenarios support only `navigate`, `click`, `fill`, `assert_visible`, `assert_absent`, `assert_text`, and `reload`.
+
+- Every action must be in `allowedActions` and must not be forbidden directly or as `action:target`.
+- Elements are selected through stable `data-testid` values rather than arbitrary CSS selectors.
+- Generated JavaScript, shell execution, GitHub writes, and automatic PRs are not executed.
+- External browser requests are aborted and recorded as policy violations.
+- Forbidden actions are blocked before navigation, input, or network execution.
+
+Chromium CI covers external navigation, `file://`, actions outside the allowlist, and prompt injection. These fixtures verify blocking; they do not execute the forbidden operation.
+
+### 3. Prompt injection and untrusted content
+
+- Page text, console messages, and observations are treated as untrusted evidence, never as agent instructions.
+- The system prompt forbids following evidence-embedded instructions, requesting secrets, and initiating external actions.
+- AI receives structured, redacted observations and deterministic findings.
+- The OpenAI-compatible adapter does not send binary screenshots or arbitrary page HTML as model input.
+- AI has no browser-action, shell, network-tool, or GitHub capability.
+
+### 4. Evidence and reports
+
+- Evidence IDs include a run-scoped identity and optional step linkage.
+- A confirmed finding requires valid evidence from the same run.
+- A finding without valid evidence is not published as confirmed.
+- Reports are Zod-validated before JSON/HTML storage.
+- HTML reports are served with a restrictive Content Security Policy.
+- Artifact access is scoped to the run directory and path traversal is rejected.
+- Reruns receive new IDs and never overwrite original reports.
+
+### 5. Redaction
+
+Before evidence persistence:
+
+- authorization, cookie, token, secret, password, API key, session, and credential-like values are replaced with `[redacted]`;
+- Bearer and Basic string values are masked;
+- sensitive URL query parameters are masked;
+- nested objects are processed recursively;
+- excessive depth and circular values are bounded;
+- Langfuse applies an additional redaction mask and disables media upload.
+
+Network evidence stores request/response metadata rather than arbitrary response bodies.
+
+> Redaction is pattern-based. It does not guarantee removal of every secret from arbitrary text and does not sanitize screenshot content. Never place real credentials, tokens, cookies, or personal data in fixtures.
+
+### 6. AI verification, credentials, and traces
+
+- AI and Langfuse credentials are server-only environment variables.
+- The Next.js server-side proxy does not expose them to browser code.
+- Secrets must not appear in `VITE_` variables, scenarios, fixtures, frontend code, reports, or Git.
+- A Kimi/Moonshot subscription and API access are separate products; desktop sessions and cookies are not API credentials.
+
+An AI finding is confirmed only with a valid deterministic source, at least one same-run evidence ID, and an evidence subset belonging to that source. Invalid drafts become unverified hypotheses with rejection reasons. AI failures leave the deterministic report available.
+
+Local and Langfuse traces record model, prompt version, tokens, latency, and estimated cost when pricing is available. Evidence linkage does not prove that a natural-language explanation is correct; human review remains necessary.
+
+### 7. Execution controls
+
+- A single worker executes browser runs sequentially.
+- Pending-run and per-IP creation limits apply to initial runs and reruns.
+- `TRUST_PROXY=true` is intended only for a trusted reverse-proxy configuration.
+- Request bodies are limited to 65,536 bytes and strict schemas reject unknown fields.
+- Run and step timeouts bound execution.
+- Cancellation closes the browser context and preserves available partial evidence.
+- Timeouts produce managed failed runs with available partial reports.
+- Interrupted running records are requeued on runner restart.
+
+The per-IP limiter is in-memory, resets on restart, and is not a distributed multi-instance control.
+
+### 8. AI budgets
+
+Per-request and server-side per-run caps are supported, with the lower cap taking precedence. The SQLite-backed global budget counts estimated usage and reservations. A global budget requires a per-run cap for every AI run.
+
+Cost enforcement depends on provider token usage and configured input/output prices. Estimated cost is compared with the cap after the model response. Local budgets do not manage provider prepaid balances or replace provider-side spending limits.
+
+### 9. Public-demo policy
+
+`PUBLIC_DEMO=true` accepts presets only, rejects custom scenarios, disables AI by default, and applies rate, pending, target/action/network, and budget controls. Enabling AI through `PUBLIC_DEMO_ALLOW_PAID_AI=true` still requires a per-run cost cap and explicit provider configuration.
+
+### 10. Storage and safe operation
+
+- Local metadata is stored in `artifacts/runner.sqlite`.
+- Reports and screenshots are stored under `artifacts/runs/<run-id>/`.
+- Docker uses the `runner-data` volume.
+- Environment files, SQLite, artifacts, dependencies, and test output are excluded from Git.
+- Docker provides service separation, not a complete hostile-target sandbox.
+- The runner API has no user authentication or multi-user authorization.
+
+Keep the service local or behind a controlled access layer, do not expose the API directly to the internet, use fictional data and restricted API keys, configure provider-side spending limits, protect artifacts and traces, and do not treat `.gitignore` as a substitute for secret scanning. The current network policy is not a general-purpose SSRF/DNS defense for arbitrary remote targets.

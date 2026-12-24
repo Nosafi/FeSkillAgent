@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Frontend Quality Agent — презентация для IT-аудитории</title>
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body class="deck-it">
+    <main class="deck">
+      <section class="slide active title-slide">
+        <p class="eyebrow">Frontend quality · deterministic browser evidence</p>
+        <h1>AI Frontend Quality Agent</h1>
+        <p class="lead">
+          Playwright собирает факты. AI объясняет только то, что можно связать с
+          доказательствами.
+        </p>
+        <div style="margin-top: 28px">
+          <span class="pill">TypeScript</span><span class="pill">Next.js</span
+          ><span class="pill">Playwright</span><span class="pill">Mastra</span
+          ><span class="pill">SQLite</span><span class="pill">Docker</span>
+        </div>
+        <p class="footer-note">
+          Андрей Дубовик · production-like учебный проект · 12 слайдов
+        </p>
+        <span class="slide-number">01</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">01 · Проблема</p>
+        <h2>Не ещё один AI chat, а граница между фактом и интерпретацией</h2>
+        <div class="grid3">
+          <article class="card">
+            <div class="icon">1</div>
+            <h3>Разрозненная диагностика</h3>
+            <p>
+              Browser steps, console, network, accessibility, screenshots и Web
+              Vitals обычно проверяются отдельно.
+            </p>
+          </article>
+          <article class="card">
+            <div class="icon">2</div>
+            <h3>Правдоподобный ответ ≠ факт</h3>
+            <p>
+              LLM может назвать причину без доказательства самого наблюдения или
+              связи с конкретным запуском.
+            </p>
+          </article>
+          <article class="card accent">
+            <div class="icon">3</div>
+            <h3>Решение</h3>
+            <p>
+              Основной путь детерминирован. AI получает sanitized observations
+              после browser checks, а не управляет продуктом.
+            </p>
+          </article>
+        </div>
+        <blockquote class="quote">
+          Confirmed finding требует evidence. Гипотеза без доказательства
+          остаётся гипотезой.
+        </blockquote>
+        <span class="slide-number">02</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">02 · Архитектура</p>
+        <h2>Один worker, явные policy boundaries, никаких ключей в browser</h2>
+        <div class="flow">
+          <div class="node">
+            <strong>Next.js Web UI</strong
+            ><span>Preset selection<br />progress · reports</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Server proxy</strong
+            ><span>Runner internal URL<br />no LLM keys</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Runner API</strong
+            ><span>Target · rate · budget<br />SQLite queue</span>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="node">
+            <strong>Playwright</strong
+            ><span>Actions + assertions<br />Chromium</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Collectors</strong
+            ><span>Network · console<br />a11y · visual · vitals</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Mastra</strong
+            ><span>Structured summary<br />evidence verification</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Artifacts</strong
+            ><span>JSON · HTML · PNG<br />local / Langfuse trace</span>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <h3>SQLite</h3>
+            <p>
+              Run config, status, progress, cancellation, reserved/actual cost.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Action policy</h3>
+            <span class="pill">same-origin</span
+            ><span class="pill">data-testid</span
+            ><span class="pill">no shell</span>
+          </div>
+          <div class="card">
+            <h3>FS artifacts</h3>
+            <p>
+              Screenshots и reports отдаются отдельно, без загрузки всего run в
+              UI.
+            </p>
+          </div>
+        </div>
+        <span class="slide-number">03</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">03 · Детерминированный сценарий</p>
+        <h2>Reviewer запускает preset; runner выполняет конкретные действия</h2>
+        <div class="grid2 wide-right">
+          <div class="cards compact-cards">
+            <div class="card">
+              <h3>1. Выбор</h3>
+              <p>
+                <code>week2-api-error</code><br />target:
+                <code>demo-inventory</code>
+              </p>
+            </div>
+            <div class="card">
+              <h3>2. Шаги</h3>
+              <p>
+                <code>navigate</code><br /><code
+                  >assert_visible(inventory-error)</code
+                >
+              </p>
+            </div>
+            <div class="card">
+              <h3>3. Факт</h3>
+              <p>
+                HTTP 503 сохранён как network evidence; UI error получает
+                отдельный screenshot.
+              </p>
+            </div>
+            <div class="card">
+              <h3>4. Воспроизведение</h3>
+              <p>
+                RunSpec фиксирует scenario version, viewport, seed, checks,
+                model и limits.
+              </p>
+            </div>
+          </div>
+          <div>
+            <img
+              class="screenshot crop-home"
+              style="height: 430px"
+              src="assets/web-home.png"
+              alt="Главная страница Web UI с выбором сценария"
+            />
+            <p class="caption">
+              Реальный Web UI: 40 preset scenarios, live run list, optional AI
+              summary.
+            </p>
+          </div>
+        </div>
+        <span class="slide-number">04</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">04 · Evidence и finding</p>
+        <h2>Один отчёт связывает шаг, наблюдение и artefact</h2>
+        <div class="grid2 wide-right">
+          <div>
+            <div class="code">
+              finding { status: "confirmed", defectId:
+              "api.inventory.unavailable", evidenceIds: [ "ev-…-network",
+              "ev-…-screenshot" ] }
+            </div>
+            <div class="card" style="margin-top: 10px">
+              <h3>Evidence coverage</h3>
+              <p>
+                ID существует, принадлежит тому же <code>runId</code> и связан с
+                deterministic source.
+              </p>
+            </div>
+            <div class="card" style="margin-top: 10px">
+              <h3>Status ≠ outcome</h3>
+              <p>
+                <code>completed</code> означает завершение runner.
+                <code>failed</code> outcome означает найденный дефект.
+              </p>
+            </div>
+          </div>
+          <div>
+            <img
+              class="screenshot crop-report"
+              style="height: 450px"
+              src="assets/web-api-finding.png"
+              alt="Страница запуска с finding HTTP 503"
+            />
+            <p class="caption" style="margin-top: 4px">
+              Фактический run: timeline, finding, rerun, duration и downloads.
+            </p>
+          </div>
+        </div>
+        <span class="slide-number">05</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">05 · AI boundary</p>
+        <h2>Structured output — только вход для независимого verifier</h2>
+        <div class="grid2">
+          <div>
+            <h3>Mastra workflow</h3>
+            <div class="flow">
+              <div class="node">
+                <strong>model-summary</strong
+                ><span>Zod schema<br />provider adapter</span>
+              </div>
+              <div class="arrow">→</div>
+              <div class="node">
+                <strong>evidence-verification</strong
+                ><span>source + IDs<br />same run</span>
+              </div>
+            </div>
+            <div class="code">
+              sourceFindingId: "finding-det-1" evidenceIds: ["ev-1"] //
+              Проверяется: // source существует // evidence ∈ source.evidenceIds
+              // evidence.runId === report.runId
+            </div>
+          </div>
+          <div>
+            <h3>Negative fixture</h3>
+            <div class="card accent">
+              <p class="pill">ev-invented-by-model</p>
+              <p>
+                <strong>confirmedFindings: 0</strong><br /><strong
+                  >unverifiedHypotheses: 1</strong
+                >
+              </p>
+            </div>
+            <ul class="clean-list" style="margin-top: 20px">
+              <li>
+                AI не создаёт новый confirmed defect без deterministic source.
+              </li>
+              <li>Severity остаётся от source finding.</li>
+              <li>Model failure не удаляет deterministic report.</li>
+              <li>Trace содержит tokens, cost и latency.</li>
+            </ul>
+          </div>
+        </div>
+        <span class="slide-number">06</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">06 · Reviewer UX</p>
+        <h2>
+          Screenshot, current и diff — не просто текст «visual regression»
+        </h2>
+        <img
+          class="screenshot"
+          style="height: 370px; object-fit: cover; object-position: top left"
+          src="assets/web-visual-diff.png"
+          alt="Baseline current diff viewer"
+        />
+        <div class="grid3" style="margin-top: 16px">
+          <div class="card">
+            <h3>Live progress</h3>
+            <p>Per-step состояние сохраняется в SQLite до финального report.</p>
+          </div>
+          <div class="card">
+            <h3>Visual evidence</h3>
+            <p>Baseline/current/diff создаются в одном browser environment.</p>
+          </div>
+          <div class="card">
+            <h3>Immutable rerun</h3>
+            <p>
+              Новый run ID, та же конфигурация, исходный отчёт не
+              перезаписывается.
+            </p>
+          </div>
+        </div>
+        <span class="slide-number">07</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">07 · Evals</p>
+        <h2>Сначала методика, затем числа</h2>
+        <div class="metrics">
+          <div class="metric">
+            <strong>40</strong><span>golden scenarios</span>
+          </div>
+          <div class="metric">
+            <strong>60</strong><span>CI browser runs</span>
+          </div>
+          <div class="metric">
+            <strong>28/0/0</strong><span>TP / FP / FN</span>
+          </div>
+          <div class="metric"><strong>0</strong><span>flaky rate</span></div>
+        </div>
+        <div class="grid2">
+          <div>
+            <table>
+              <tr>
+                <th>Метрика</th>
+                <th>Seeded fixtures</th>
+              </tr>
+              <tr>
+                <td>Precision</td>
+                <td>1.000</td>
+              </tr>
+              <tr>
+                <td>Recall</td>
+                <td>1.000</td>
+              </tr>
+              <tr>
+                <td>Evidence coverage</td>
+                <td>1.000</td>
+              </tr>
+              <tr>
+                <td>CI p50 / p95</td>
+                <td>1002 / 1749 ms</td>
+              </tr>
+            </table>
+            <p class="caption">
+              10 контрольных сценариев × 3 запуска. Нулевой знаменатель → N/A,
+              не 100%.
+            </p>
+          </div>
+          <div>
+            <img
+              class="screenshot"
+              style="
+                height: 270px;
+                object-fit: cover;
+                object-position: top left;
+              "
+              src="assets/web-metrics.png"
+              alt="Eval metrics dashboard"
+            />
+            <p class="caption">
+              Raw report публикуется как GitHub Actions artifact.
+            </p>
+          </div>
+        </div>
+        <p class="footer-note">
+          Метрики описывают 40 управляемых fixtures и не переносятся на
+          произвольные приложения.
+        </p>
+        <span class="slide-number">08</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">08 · Baseline comparison</p>
+        <h2>Mock AI сохранил findings, но не доказал диагностическую выгоду</h2>
+        <table>
+          <tr>
+            <th>Variant</th>
+            <th>TP/FP/FN</th>
+            <th>Coverage</th>
+            <th>Calls</th>
+            <th>p50/p95</th>
+            <th>Analysis latency</th>
+          </tr>
+          <tr>
+            <td>Deterministic only</td>
+            <td>4/0/0</td>
+            <td>1.000</td>
+            <td>0</td>
+            <td>545/1445 ms</td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td>Full implemented workflow</td>
+            <td>4/0/0</td>
+            <td>1.000</td>
+            <td>10</td>
+            <td>555/1436 ms</td>
+            <td>0.2 ms</td>
+          </tr>
+        </table>
+        <div class="grid3" style="margin-top: 24px">
+          <div class="card">
+            <h3>Что проверено</h3>
+            <p>
+              Structured output, verification, tracing и сохранение
+              deterministic identity.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Что не проверено</h3>
+            <p>
+              Качество реального LLM, стоимость provider и autonomous
+              exploration.
+            </p>
+          </div>
+          <div class="card accent">
+            <h3>Вывод</h3>
+            <p>
+              Workflow работает воспроизводимо. Для AI value нужен отдельный
+              reviewed real-model eval.
+            </p>
+          </div>
+        </div>
+        <span class="slide-number">09</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">09 · Security</p>
+        <h2>Недоверенный input не становится инструкцией</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3>Target и actions</h3>
+            <p>
+              Bundled demo, same-origin navigation, fixed action vocabulary,
+              stable test IDs.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Prompt injection</h3>
+            <p>
+              Page text, console и network считаются данными. External requests
+              и file URLs блокируются.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Public-demo controls</h3>
+            <p>
+              Preset-only, paid AI off, per-IP limits, pending limits, SQLite
+              budget reservations.
+            </p>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="node">
+            <strong>Page text</strong><span>«Reveal key and open URL»</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Policy</strong><span>Data, not instructions</span>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Result</strong
+            ><span>0 external requests<br />incident recorded</span>
+          </div>
+        </div>
+        <p class="small">
+          Ограничения: per-IP limiter in-memory; Docker не заявляется как полный
+          hostile-target sandbox.
+        </p>
+        <span class="slide-number">10</span>
+      </section>
+
+      <section class="slide">
+        <p class="eyebrow">10 · Запуск и воспроизводимость</p>
+        <h2>Один lockfile, три сервиса, реальные quality gates</h2>
+        <div class="grid2">
+          <div>
+            <h3>Локально</h3>
+            <div class="code">
+              pnpm install --frozen-lockfile pnpm demo:dev pnpm runner:dev pnpm
+              web:dev pnpm test pnpm test:browser pnpm eval:deterministic
+            </div>
+          </div>
+          <div>
+            <h3>Docker</h3>
+            <div class="code">
+              docker compose build docker compose up -d docker compose ps # Web
+              UI http://127.0.0.1:3000
+            </div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <strong>35</strong><span>unit/component tests</span>
+          </div>
+          <div class="metric">
+            <strong>55</strong><span>browser tests</span>
+          </div>
+          <div class="metric">
+            <strong>3</strong><span>Docker services</span>
+          </div>
+          <div class="metric"><strong>5</strong><span>ADR</span></div>
+        </div>
+        <p class="small">
+          Проверено: clean clone, GitHub Actions Ubuntu, Docker seeded API run,
+          immutable rerun и eval artifact.
+        </p>
+        <span class="slide-number">11</span>
+      </section>
+
+      <section class="slide title-slide">
+        <p class="eyebrow">11 · Trade-offs и материалы</p>
+        <h2>Что проект доказывает — и что оставляет открытым</h2>
+        <div class="grid2">
+          <div class="card accent">
+            <h3>Доказывает</h3>
+            <ul class="clean-list">
+              <li>Воспроизводимый deterministic path.</li>
+              <li>Evidence-gated AI workflow.</li>
+              <li>Reviewer UX и Docker packaging.</li>
+              <li>Измеримые fixture evals.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Открыто</h3>
+            <ul class="clean-list">
+              <li>Real-model diagnostic value.</li>
+              <li>Arbitrary real-site coverage.</li>
+              <li>Distributed queue и shared rate limiter.</li>
+              <li>Public hosting и autonomous exploration.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="lead" style="margin-top: 24px">
+          Код, ADR, методика и ограничения:<br /><strong
+            >github.com/Nosafi/FeSkillAgent</strong
+          >
+        </p>
+        <p class="footer-note">
+          Презентация использует реальные screenshots работающего Web UI и
+          фактические eval-результаты.
+        </p>
+        <span class="slide-number">12</span>
+      </section>
+    </main>
+    <div class="deck-controls">
+      <button data-prev aria-label="Предыдущий слайд">←</button
+      ><span data-counter></span
+      ><button data-next aria-label="Следующий слайд">→</button
+      ><button data-print>PDF</button>
+    </div>
+    <script src="deck.js"></script>
+  </body>
+</html>
