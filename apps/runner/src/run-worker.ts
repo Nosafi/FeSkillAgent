@@ -93,6 +93,8 @@ export class RunWorker {
         target,
         runDirectory,
         signal: controller.signal,
+        onProgress: (progress) =>
+          this.store.updateProgress(record.id, progress),
       });
       if (report.spec.aiAnalysisEnabled) {
         const analysis = await this.analysisService.analyze(report);

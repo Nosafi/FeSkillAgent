@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Report, RunRequest, RunStatus } from "@feqa/contracts";
+import type {
+  Report,
+  RunProgress,
+  RunRequest,
+  RunStatus,
+} from "@feqa/contracts";
 
 interface RunRow {
   id: string;
@@ -14,6 +19,9 @@ interface RunRow {
   finished_at: string | null;
   report_path: string | null;
   error_json: string | null;
+  progress_json: string | null;
+  cost_usd: number;
+  reserved_cost_usd: number;
 }
 
 export interface RunRecord {
@@ -26,6 +34,9 @@ export interface RunRecord {
   finishedAt: string | null;
   reportPath: string | null;
   error: { code: string; message: string } | null;
+  progress: RunProgress | null;
+  estimatedCostUsd: number;
+  reservedCostUsd: number;
 }
 
 function toRecord(row: RunRow): RunRecord {
@@ -41,6 +52,11 @@ function toRecord(row: RunRow): RunRecord {
     error: row.error_json
       ? (JSON.parse(row.error_json) as { code: string; message: string })
       : null,
+    progress: row.progress_json
+      ? (JSON.parse(row.progress_json) as RunProgress)
+      : null,
+    estimatedCostUsd: row.cost_usd,
+    reservedCostUsd: row.reserved_cost_usd,
   };
 }
 
@@ -63,20 +79,61 @@ export class RunStore {
         started_at TEXT,
         finished_at TEXT,
         report_path TEXT,
-        error_json TEXT
+        error_json TEXT,
+        progress_json TEXT,
+        cost_usd REAL NOT NULL DEFAULT 0,
+        reserved_cost_usd REAL NOT NULL DEFAULT 0
       )
     `);
+    this.ensureColumn("progress_json", "TEXT");
+    this.ensureColumn("cost_usd", "REAL NOT NULL DEFAULT 0");
+    this.ensureColumn("reserved_cost_usd", "REAL NOT NULL DEFAULT 0");
   }
 
-  create(request: RunRequest): RunRecord {
+  private ensureColumn(name: string, definition: string): void {
+    const columns = this.database
+      .prepare("PRAGMA table_info(runs)")
+      .all() as unknown as Array<{ name: string }>;
+    if (!columns.some((column) => column.name === name)) {
+      this.database.exec(`ALTER TABLE runs ADD COLUMN ${name} ${definition}`);
+    }
+  }
+
+  create(request: RunRequest, reservedCostUsd = 0): RunRecord {
     const id = randomUUID();
     const createdAt = new Date().toISOString();
+    const progress: RunProgress | null = request.scenario
+      ? {
+          runId: id,
+          status: "queued",
+          totalSteps: request.scenario.steps.length,
+          completedSteps: 0,
+          updatedAt: createdAt,
+          steps: request.scenario.steps.map((step) => ({
+            stepId: step.id,
+            action: step.action,
+            result: "pending",
+          })),
+        }
+      : null;
     this.database
       .prepare(
-        "INSERT INTO runs (id, request_json, status, created_at) VALUES (?, ?, 'queued', ?)",
+        "INSERT INTO runs (id, request_json, status, created_at, progress_json, reserved_cost_usd) VALUES (?, ?, 'queued', ?, ?, ?)",
       )
-      .run(id, JSON.stringify(request), createdAt);
+      .run(
+        id,
+        JSON.stringify(request),
+        createdAt,
+        progress ? JSON.stringify(progress) : null,
+        reservedCostUsd,
+      );
     return this.get(id)!;
+  }
+
+  updateProgress(id: string, progress: RunProgress): void {
+    this.database
+      .prepare("UPDATE runs SET progress_json = ? WHERE id = ?")
+      .run(JSON.stringify(progress), id);
   }
 
   get(id: string): RunRecord | undefined {
@@ -132,7 +189,7 @@ export class RunStore {
     if (record.status === "queued") {
       this.database
         .prepare(
-          "UPDATE runs SET status = 'cancelled', cancel_requested = 1, finished_at = ? WHERE id = ?",
+          "UPDATE runs SET status = 'cancelled', cancel_requested = 1, finished_at = ?, reserved_cost_usd = 0 WHERE id = ?",
         )
         .run(new Date().toISOString(), id);
     } else if (record.status === "running") {
@@ -146,17 +203,32 @@ export class RunStore {
   complete(id: string, reportPath: string, report: Report): void {
     this.database
       .prepare(
-        "UPDATE runs SET status = ?, finished_at = ?, report_path = ?, error_json = NULL WHERE id = ?",
+        "UPDATE runs SET status = ?, finished_at = ?, report_path = ?, error_json = NULL, cost_usd = ?, reserved_cost_usd = 0 WHERE id = ?",
       )
-      .run(report.status, report.finishedAt, reportPath, id);
+      .run(
+        report.status,
+        report.finishedAt,
+        reportPath,
+        report.metrics.estimatedCostUsd ?? 0,
+        id,
+      );
   }
 
   fail(id: string, code: string, message: string): void {
     this.database
       .prepare(
-        "UPDATE runs SET status = 'failed', finished_at = ?, error_json = ? WHERE id = ?",
+        "UPDATE runs SET status = 'failed', finished_at = ?, error_json = ?, reserved_cost_usd = 0 WHERE id = ?",
       )
       .run(new Date().toISOString(), JSON.stringify({ code, message }), id);
+  }
+
+  getBudgetUsage(): number {
+    const row = this.database
+      .prepare(
+        "SELECT COALESCE(SUM(cost_usd + reserved_cost_usd), 0) AS usage FROM runs",
+      )
+      .get() as { usage: number };
+    return row.usage;
   }
 
   close(): void {

@@ -44,4 +44,13 @@ describe("RunStore", () => {
     expect(store.claimNextQueued()).toBeUndefined();
     store.close();
   });
+
+  it("reserves and releases AI budget for queued runs", () => {
+    const store = new RunStore(":memory:");
+    const created = store.create(golden.request, 0.25);
+    expect(store.getBudgetUsage()).toBe(0.25);
+    store.requestCancellation(created.id);
+    expect(store.getBudgetUsage()).toBe(0);
+    store.close();
+  });
 });

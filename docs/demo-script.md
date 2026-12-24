@@ -5,10 +5,11 @@
 1. Open `http://127.0.0.1:3000` and explain that browser checks collect facts before AI analysis.
 2. Select `week2-api-error` and start the deterministic check.
 3. Open the completed run and show the timeline, HTTP 503 finding, and linked evidence IDs.
-4. Open the screenshot and sanitized network evidence.
-5. Enable AI summary on a second run to show the separate evidence-verified AI section and trace metrics.
-6. Open `/metrics` after `pnpm eval:deterministic` and show the 40-scenario methodology, control repeats, cost, and latency.
-7. Show the prompt-injection scenario and explain that page text is data, not instructions.
+4. Open the screenshot and sanitized network evidence. For a visual scenario, compare baseline, current, and diff in the viewer.
+5. Use rerun and confirm that a new run ID is created while the original report remains available.
+6. Enable AI summary on a second run to show the separate evidence-verified AI section and trace metrics.
+7. Open `/metrics` after `pnpm eval:deterministic` and show the 40-scenario methodology, control repeats, cost, and latency.
+8. Show the prompt-injection scenario and explain that page text is data, not instructions.
 
 ## Русский
 

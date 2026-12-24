@@ -13,6 +13,7 @@
 - Local and Langfuse generation traces record model, prompt version, token usage, estimated cost when pricing is configured, and measured latency. Langfuse applies a second redaction mask before export.
 - Confirmed findings require same-run evidence. AI-confirmed findings additionally require a deterministic source finding and a subset of its evidence; invalid drafts become unverified hypotheses. Reports are schema-validated before storage.
 - Per-run model cost limits are enforced when token pricing is available. AI failures leave the deterministic report available.
+- Public-demo mode rejects custom scenarios and paid AI by default. Pending-run limits, per-IP creation rate limits, per-run cost caps, and SQLite-backed global budget reservations apply to initial runs and reruns.
 - Prompt-injection and forbidden-navigation fixtures run in the Chromium CI workflow. Raw page text is never treated as instructions; AI receives sanitized structured observations only.
 - Cancellation aborts execution, closes the browser context, and preserves partial evidence. Timeouts produce a managed failed run and partial report.
 - Artifact downloads are scoped to the run directory and path traversal is rejected.
@@ -37,6 +38,7 @@ API keys will be server-only environment variables. They must never use a `VITE_
 - Confirmed findings требуют evidence того же запуска. AI-confirmed findings дополнительно требуют deterministic source finding и подмножество его evidence; невалидные drafts становятся unverified hypotheses. Перед сохранением отчёт валидируется Zod-схемой.
 - Local и Langfuse generation traces сохраняют model, prompt version, tokens, estimated cost при настроенных ценах и latency. Langfuse дополнительно маскирует данные перед экспортом.
 - Per-run model cost limit действует при известных token prices. Сбой AI не уничтожает deterministic report.
+- Public-demo mode запрещает custom scenarios и платный AI по умолчанию. Pending-run limits, per-IP rate limits, per-run cost caps и SQLite global budget reservations действуют также для rerun.
 - Prompt-injection и forbidden-navigation fixtures выполняются в Chromium CI. Сырой текст страницы никогда не считается инструкцией; AI получает только очищенные структурированные наблюдения.
 - Отмена прерывает execution, закрывает browser context и сохраняет частичные evidence. Timeout создаёт управляемый failed run и частичный отчёт.
 - Скачивание artifacts ограничено папкой запуска, path traversal отклоняется.

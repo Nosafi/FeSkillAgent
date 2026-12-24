@@ -1,4 +1,4 @@
-import type { Report, RunSpec } from "@feqa/contracts";
+import type { Report, RunProgress, RunSpec } from "@feqa/contracts";
 
 export interface ScenarioSummary {
   id: string;
@@ -22,6 +22,7 @@ export interface RunResponse {
   status: RunSummary["status"];
   spec: RunSpec;
   report: Report | null;
+  progress: RunProgress | null;
   error: { code: string; message: string } | null;
 }
 

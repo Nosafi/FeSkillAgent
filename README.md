@@ -7,7 +7,7 @@ Evidence-based frontend quality checks with deterministic browser execution and 
 
 Инструмент frontend-проверок, в котором детерминированные браузерные факты отделены от AI-гипотез.
 
-**Current scope / Текущий объём:** week 4 evals and Web UI / evals и Web UI четвёртой недели. This is not the complete MVP yet. / Это пока не полный MVP.
+**Current scope / Текущий объём:** week 6 final packaging / финальная упаковка шестой недели. External public hosting and LinkedIn publication are not configured. / Внешний хостинг и публикация LinkedIn не настроены.
 
 ## English
 
@@ -30,6 +30,10 @@ Evidence-based frontend quality checks with deterministic browser execution and 
 - Deterministic scorer with TP/FP/FN, precision, recall, evidence coverage, and flaky rate
 - Ten control scenarios repeated three times; reproducible JSON eval report
 - Promptfoo structured-output eval template for manual model comparisons
+- Live per-step progress persisted in SQLite
+- Screenshot gallery and baseline/current/diff viewer
+- Rerun with immutable original reports and existing cancellation
+- Preset-only public-demo mode, per-IP run rate limits, pending limits, and AI budget reservations
 - Next.js Web UI for scenario launch, run status, findings, evidence, reports, and metrics
 - Docker Compose for demo-app, runner, and web
 - React inventory fixture in Russian and English
@@ -91,6 +95,14 @@ Docker Compose alternative:
 ```bash
 pnpm demo:up
 ```
+
+To exercise the hardened public-demo configuration locally:
+
+```bash
+PUBLIC_DEMO=true RATE_LIMIT_MAX_RUNS=5 pnpm demo:up
+```
+
+This still binds to the local machine; selecting an external host is a separate deployment decision.
 
 ### Verify
 
@@ -164,6 +176,10 @@ Langfuse export is enabled when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` 
 - Deterministic scorer: TP/FP/FN, precision, recall, evidence coverage и flaky rate
 - 10 контрольных сценариев по 3 повтора и воспроизводимый JSON eval report
 - Promptfoo template для ручных model comparisons
+- Live progress каждого шага с сохранением в SQLite
+- Screenshot gallery и baseline/current/diff viewer
+- Rerun с неизменным старым отчётом и существующая отмена
+- Preset-only public-demo mode, per-IP rate limits, pending limits и AI budget reservations
 - Next.js Web UI для запуска сценариев, статуса, findings, evidence, отчётов и метрик
 - Docker Compose для demo-app, runner и web
 - React inventory fixture на русском и английском
@@ -226,6 +242,14 @@ pnpm web:dev
 pnpm demo:up
 ```
 
+Локальная проверка hardened public-demo конфигурации:
+
+```bash
+PUBLIC_DEMO=true RATE_LIMIT_MAX_RUNS=5 pnpm demo:up
+```
+
+Это по-прежнему локальный запуск; выбор внешнего хостинга — отдельное deployment-решение.
+
 ### Проверка
 
 ```bash
@@ -254,6 +278,12 @@ Langfuse включается при наличии `LANGFUSE_PUBLIC_KEY` и `LA
 - [ADR 0001](docs/adr/0001-deterministic-checks-before-ai.md)
 - [ADR 0003](docs/adr/0003-mastra-for-workflow.md)
 - [Security baseline](docs/security.md)
+- [Case study](docs/case-study.md)
+- [Interview presentation](docs/interview-presentation.md)
+- [Resume project entry RU](docs/resume/project-entry.ru.md) / [EN](docs/resume/project-entry.en.md)
+- [LinkedIn draft RU](docs/social/linkedin.ru.md) / [EN](docs/social/linkedin.en.md)
+- [Architecture](docs/architecture.md)
+- [Limitations](docs/limitations.md)
 - [Evaluation methodology and results](docs/evaluation.md)
 - [Demo script](docs/demo-script.md)
 - [AI-assisted journal](docs/ai-assisted-journal.md)

@@ -2,15 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AppHeader } from "./AppHeader";
+import { EvidenceViewer } from "./EvidenceViewer";
 import { copy, type Locale } from "../lib/copy";
 import type { RunResponse } from "../lib/types";
 
 export function RunDetail({ runId }: { runId: string }) {
+  const router = useRouter();
   const [locale, setLocale] = useState<Locale>("en");
   const [run, setRun] = useState<RunResponse | null>(null);
   const [error, setError] = useState(false);
   const [cancelSent, setCancelSent] = useState(false);
+  const [rerunning, setRerunning] = useState(false);
   const t = copy[locale];
 
   useEffect(() => {
@@ -44,6 +48,20 @@ export function RunDetail({ runId }: { runId: string }) {
     setCancelSent(true);
   };
 
+  const rerun = async () => {
+    setRerunning(true);
+    const response = await fetch(`/api/runner/runs/${runId}/rerun`, {
+      method: "POST",
+    });
+    if (!response.ok) {
+      setError(true);
+      setRerunning(false);
+      return;
+    }
+    const created = (await response.json()) as { runId: string };
+    router.push(`/runs/${created.runId}`);
+  };
+
   const report = run?.report;
   return (
     <>
@@ -62,15 +80,51 @@ export function RunDetail({ runId }: { runId: string }) {
           )}
         </section>
         {error && <p role="alert">{t.error}</p>}
-        {run && ["queued", "running"].includes(run.status) && (
-          <button
-            className="secondary-action"
-            type="button"
-            onClick={cancel}
-            disabled={cancelSent}
-          >
-            {cancelSent ? t.cancelled : t.cancel}
-          </button>
+        <div className="run-actions">
+          {run && ["queued", "running"].includes(run.status) && (
+            <button
+              className="secondary-action"
+              type="button"
+              onClick={cancel}
+              disabled={cancelSent}
+            >
+              {cancelSent ? t.cancelled : t.cancel}
+            </button>
+          )}
+          {run && ["completed", "failed", "cancelled"].includes(run.status) && (
+            <button
+              className="secondary-action"
+              type="button"
+              data-testid="rerun-run"
+              onClick={rerun}
+              disabled={rerunning}
+            >
+              {rerunning ? t.rerunning : t.rerun}
+            </button>
+          )}
+        </div>
+        {run?.progress && !report && (
+          <section className="panel live-progress" data-testid="live-progress">
+            <div className="section-heading">
+              <h2>{t.progress}</h2>
+              <span>
+                {run.progress.completedSteps} / {run.progress.totalSteps}
+              </span>
+            </div>
+            <progress
+              max={run.progress.totalSteps}
+              value={run.progress.completedSteps}
+            />
+            <ol className="progress-steps">
+              {run.progress.steps.map((step) => (
+                <li key={step.stepId} className={`progress-${step.result}`}>
+                  <span>{step.stepId}</span>
+                  <span>{step.action}</span>
+                  <strong>{step.result}</strong>
+                </li>
+              ))}
+            </ol>
+          </section>
         )}
         {report && (
           <>
@@ -173,6 +227,8 @@ export function RunDetail({ runId }: { runId: string }) {
                 )}
               </section>
             )}
+
+            <EvidenceViewer report={report} />
 
             <section className="panel">
               <h2>{t.evidence}</h2>

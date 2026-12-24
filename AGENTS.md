@@ -2,7 +2,7 @@
 
 ## Current phase
 
-The repository is at week 4 of the specification in `AI_Frontend_Quality_Agent_ТЗ.md`. Do not represent later modules, security controls, or metrics as implemented. The catalog contains 40 golden scenarios.
+The repository is at the week 6 final packaging stage. Public hosting, external LinkedIn publication, and unmeasured real-model claims must not be presented as complete. The catalog contains 40 golden scenarios.
 
 ## Commands
 

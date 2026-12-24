@@ -11,10 +11,27 @@ export interface RunnerConfig {
   evalReportPath: string;
   goldenPath: string;
   additionalGoldenPaths: string[];
+  publicDemo: boolean;
+  allowCustomScenarios: boolean;
+  allowPaidAi: boolean;
+  rateLimitMaxRuns: number;
+  rateLimitWindowMs: number;
+  maxPendingRuns: number;
+  aiMaxCostUsd?: number;
+  aiGlobalBudgetUsd?: number;
+  trustProxy: boolean;
   targets: AllowedTarget[];
 }
 
 export function loadConfig(): RunnerConfig {
+  const publicDemo = process.env.PUBLIC_DEMO === "true";
+  const optionalNumber = (value: string | undefined): number | undefined => {
+    if (!value) return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+  };
+  const aiMaxCostUsd = optionalNumber(process.env.AI_MAX_COST_USD);
+  const aiGlobalBudgetUsd = optionalNumber(process.env.AI_GLOBAL_BUDGET_USD);
   return {
     host: process.env.RUNNER_HOST ?? "127.0.0.1",
     port: Number(process.env.RUNNER_PORT ?? 8787),
@@ -33,6 +50,18 @@ export function loadConfig(): RunnerConfig {
     additionalGoldenPaths: [
       path.join(workspaceRoot, "evals", "golden", "week-4", "scenarios.json"),
     ],
+    publicDemo,
+    allowCustomScenarios:
+      !publicDemo && process.env.ALLOW_CUSTOM_SCENARIOS !== "false",
+    allowPaidAi: process.env.PUBLIC_DEMO_ALLOW_PAID_AI === "true",
+    rateLimitMaxRuns: Number(
+      process.env.RATE_LIMIT_MAX_RUNS ?? (publicDemo ? 5 : 100),
+    ),
+    rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 3_600_000),
+    maxPendingRuns: Number(process.env.MAX_PENDING_RUNS ?? 20),
+    ...(aiMaxCostUsd !== undefined ? { aiMaxCostUsd } : {}),
+    ...(aiGlobalBudgetUsd !== undefined ? { aiGlobalBudgetUsd } : {}),
+    trustProxy: process.env.TRUST_PROXY === "true",
     targets: [
       {
         id: "demo-inventory",

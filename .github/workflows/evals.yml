@@ -24,7 +24,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @feqa/demo-app exec playwright install --with-deps chromium
       - run: pnpm eval:deterministic
+      - run: pnpm --filter @feqa/runner exec tsx src/comparison-cli.ts
       - uses: actions/upload-artifact@v6
         with:
           name: deterministic-eval-report
-          path: artifacts/evals/latest.json
+          path: |
+            artifacts/evals/latest.json
+            artifacts/evals/workflow-comparison.json

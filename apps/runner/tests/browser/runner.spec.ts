@@ -280,3 +280,80 @@ test("week 3 baseline compares deterministic-only and AI summary reports", async
   );
   expect(await html.text()).toContain("AI analysis / AI-анализ");
 });
+
+test("live progress exposes running steps before the final report", async ({
+  request,
+}) => {
+  const golden = catalog.get("week2-load-inventory-en")!;
+  const runId = await createRun(request, golden, (input) => ({
+    spec: {
+      ...input.spec,
+      scenarioId: "custom-progress",
+      scenarioVersion: "1.0.0",
+      timeoutMs: 8000,
+    },
+    scenario: {
+      ...input.scenario,
+      id: "custom-progress",
+      version: "1.0.0",
+      steps: [
+        { id: "open", action: "navigate", target: "/?mode=normal&lang=en" },
+        {
+          id: "wait",
+          action: "assert_text",
+          target: "page-title",
+          expected: "Never visible",
+        },
+      ],
+      timeouts: { stepMs: 2500, runMs: 8000 },
+    } as Scenario,
+  }));
+  let progress: RunResponseProgress | null = null;
+  await expect
+    .poll(async () => {
+      const response = await request.get(
+        `${service.baseUrl}/api/runs/${runId}`,
+      );
+      const body = (await response.json()) as RunResponseProgress;
+      progress = body;
+      return body.progress?.currentStepId;
+    })
+    .toBe("wait");
+  expect(progress!.progress?.totalSteps).toBe(2);
+  expect(progress!.progress?.steps[0]?.result).toBe("passed");
+});
+
+test("rerun preserves the original report and creates a new run with the same spec", async ({
+  request,
+}) => {
+  const golden = catalog.get("week2-api-error")!;
+  const originalId = await createRun(request, golden);
+  const originalResult = await waitForTerminalStatus(request, originalId);
+  const rerun = await request.post(
+    `${service.baseUrl}/api/runs/${originalId}/rerun`,
+  );
+  expect(rerun.status()).toBe(202);
+  const created = (await rerun.json()) as { runId: string; rerunOf: string };
+  expect(created.runId).not.toBe(originalId);
+  expect(created.rerunOf).toBe(originalId);
+  await waitForTerminalStatus(request, created.runId);
+
+  const original = (await (
+    await request.get(`${service.baseUrl}/api/runs/${originalId}`)
+  ).json()) as {
+    id: string;
+    report: Report | null;
+    spec: Report["spec"];
+  };
+  expect(original.id).toBe(originalId);
+  expect(original.report).toEqual(originalResult.report);
+  expect(original.spec).toEqual(originalResult.report?.spec);
+});
+
+interface RunResponseProgress {
+  progress: {
+    totalSteps: number;
+    currentStepId?: string;
+    steps: Array<{ result: string }>;
+  } | null;
+}

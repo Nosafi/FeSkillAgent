@@ -14,6 +14,12 @@ export {
   type Evidence,
   type EvidenceType,
 } from "./evidence.js";
+export {
+  progressStepSchema,
+  runProgressSchema,
+  type ProgressStep,
+  type RunProgress,
+} from "./events.js";
 export { findingSchema, type Finding } from "./finding.js";
 export {
   reportSchema,

@@ -10,6 +10,7 @@ import type { RunnerConfig } from "./config.js";
 import { RunStore, type RunRecord } from "./run-store.js";
 import { RunWorker, type ResolvedRunRequest } from "./run-worker.js";
 import { ScenarioCatalog } from "./scenario-catalog.js";
+import { RateLimiter } from "./run-policy.js";
 
 class HttpError extends Error {
   constructor(
@@ -73,6 +74,7 @@ function publicRecord(record: RunRecord): Record<string, unknown> {
     finishedAt: record.finishedAt,
     scenarioId: record.request.spec.scenarioId,
     targetId: record.request.spec.targetId,
+    progress: record.progress,
     error: record.error,
   };
 }
@@ -97,6 +99,97 @@ export async function startRunnerService(
     config.artifactsDirectory,
   );
   worker.start();
+  const rateLimiter = new RateLimiter(
+    config.rateLimitMaxRuns,
+    config.rateLimitWindowMs,
+  );
+
+  const createRun = (
+    request: IncomingMessage,
+    value: ResolvedRunRequest,
+    suppliedScenario?: ResolvedRunRequest["scenario"],
+  ): RunRecord => {
+    if (suppliedScenario && !config.allowCustomScenarios) {
+      throw new HttpError(
+        403,
+        "CUSTOM_SCENARIOS_DISABLED",
+        "Public demo accepts preset scenarios only",
+      );
+    }
+    if (
+      value.spec.aiAnalysisEnabled &&
+      config.publicDemo &&
+      !config.allowPaidAi
+    ) {
+      throw new HttpError(
+        403,
+        "PAID_AI_DISABLED",
+        "Public demo allows AI only with the offline mock provider",
+      );
+    }
+    const pendingCount = store
+      .list()
+      .filter(
+        (record) => record.status === "queued" || record.status === "running",
+      ).length;
+    if (pendingCount >= config.maxPendingRuns) {
+      throw new HttpError(
+        429,
+        "PENDING_RUN_LIMIT",
+        "Too many queued or running checks",
+      );
+    }
+    const forwarded = request.headers["x-forwarded-for"];
+    const clientKey =
+      config.trustProxy && typeof forwarded === "string"
+        ? forwarded.split(",")[0]!.trim()
+        : (request.socket.remoteAddress ?? "unknown");
+    const decision = rateLimiter.consume(clientKey);
+    if (!decision.allowed) {
+      throw new HttpError(
+        429,
+        "RATE_LIMIT_EXCEEDED",
+        `Run creation rate limit exceeded; retry in ${decision.retryAfterSeconds}s`,
+      );
+    }
+    let spec = value.spec;
+    let reservedCost = 0;
+    if (spec.aiAnalysisEnabled) {
+      const configuredCap = config.aiMaxCostUsd;
+      const requestedCap = spec.maxCostUsd;
+      const cap =
+        configuredCap !== undefined
+          ? Math.min(configuredCap, requestedCap ?? configuredCap)
+          : requestedCap;
+      if (config.publicDemo && cap === undefined) {
+        throw new HttpError(
+          400,
+          "BUDGET_CAP_REQUIRED",
+          "AI runs require a cost cap",
+        );
+      }
+      if (config.aiGlobalBudgetUsd !== undefined && cap === undefined) {
+        throw new HttpError(
+          400,
+          "BUDGET_CAP_REQUIRED",
+          "Global budget requires a per-run cost cap",
+        );
+      }
+      reservedCost = cap ?? 0;
+      if (
+        config.aiGlobalBudgetUsd !== undefined &&
+        store.getBudgetUsage() + reservedCost > config.aiGlobalBudgetUsd
+      ) {
+        throw new HttpError(
+          429,
+          "AI_BUDGET_EXCEEDED",
+          "Configured AI budget is exhausted",
+        );
+      }
+      spec = { ...spec, ...(cap !== undefined ? { maxCostUsd: cap } : {}) };
+    }
+    return store.create({ ...value, spec }, reservedCost);
+  };
 
   const server = createServer((request, response) => {
     void (async () => {
@@ -185,8 +278,23 @@ export async function startRunnerService(
           );
         }
         const requestValue: ResolvedRunRequest = { spec, scenario };
-        const record = store.create(requestValue);
+        const record = createRun(request, requestValue, suppliedScenario);
         sendJson(response, 202, { runId: record.id, status: record.status });
+        return;
+      }
+
+      const rerunMatch = url.pathname.match(/^\/api\/runs\/([^/]+)\/rerun$/);
+      if (method === "POST" && rerunMatch) {
+        const source = requireRecord(store, decodeURIComponent(rerunMatch[1]!));
+        const requestCopy = JSON.parse(
+          JSON.stringify(source.request),
+        ) as ResolvedRunRequest;
+        const record = createRun(request, requestCopy);
+        sendJson(response, 202, {
+          runId: record.id,
+          status: record.status,
+          rerunOf: source.id,
+        });
         return;
       }
 

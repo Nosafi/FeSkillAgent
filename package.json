@@ -16,6 +16,7 @@
     "demo:down": "docker compose down",
     "web:dev": "pnpm --filter @feqa/web dev",
     "eval:deterministic": "pnpm build && pnpm --filter @feqa/runner exec tsx src/eval-cli.ts",
+    "eval:comparison": "pnpm build && pnpm --filter @feqa/runner exec tsx src/comparison-cli.ts",
     "eval:promptfoo": "promptfoo eval -c evals/promptfoo.yaml",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

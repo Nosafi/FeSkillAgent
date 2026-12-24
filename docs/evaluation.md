@@ -45,6 +45,21 @@ Environment: Windows, Node.js 26.13.1, Chromium via Playwright 1.66.1, determini
 | p95 duration      |               1359 ms |
 | Estimated AI cost |                    $0 |
 
+### Verified GitHub Actions result
+
+The manual Evals workflow on Ubuntu / Node.js 22 also completed 60 runs with TP/FP/FN `28 / 0 / 0`, precision `1.000`, recall `1.000`, evidence coverage `1.000`, and flaky rate `0.000`. Its p50 was `1002 ms`, p95 `1749 ms`, and estimated AI cost `$0`. The raw report is published as the `deterministic-eval-report` build artifact.
+
+### Baseline versus full implemented workflow
+
+`pnpm eval:comparison` runs 10 control scenarios in two variants. Full workflow here means deterministic checks plus **mock** AI summary and evidence verification; it does not include a real LLM or autonomous agent exploration.
+
+| Variant                   | TP / FP / FN | Precision / recall | Coverage | Model calls |     p50 / p95 | Mean analysis latency |
+| :------------------------ | -----------: | -----------------: | -------: | ----------: | ------------: | --------------------: |
+| Deterministic only        |    4 / 0 / 0 |      1.000 / 1.000 |    1.000 |           0 | 545 / 1445 ms |                   N/A |
+| Full implemented workflow |    4 / 0 / 0 |      1.000 / 1.000 |    1.000 |          10 | 555 / 1436 ms |                0.2 ms |
+
+No deterministic finding identity changed. These results do **not** show that AI improves defect detection or that mock latency/cost represents a real provider. Raw output is written to `artifacts/evals/workflow-comparison.json` and included in the Evals CI artifact.
+
 ### Promptfoo
 
 `evals/promptfoo.yaml` is a validated manual template for structured-output model comparisons. It requires `PROMPTFOO_MODEL`, `AI_BASE_URL`, and `AI_API_KEY`. Run with `pnpm eval:promptfoo`; paid model evals are not part of every PR and have not been run without user credentials.

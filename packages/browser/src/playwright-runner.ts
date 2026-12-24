@@ -4,6 +4,8 @@ import type {
   Evidence,
   Finding,
   Report,
+  ProgressStep,
+  RunProgress,
   RunSpec,
   RunStatus,
   Scenario,
@@ -60,6 +62,7 @@ export interface BrowserRunInput {
   target: AllowedTarget;
   runDirectory: string;
   signal?: AbortSignal;
+  onProgress?: (progress: RunProgress) => void;
 }
 
 function errorMessage(error: unknown): string {
@@ -376,6 +379,36 @@ export async function runBrowserScenario(
   let invalidActionCount = 0;
   let interrupted = false;
   let infrastructureError: string | undefined;
+  const progressSteps: ProgressStep[] = scenario.steps.map((step) => ({
+    stepId: step.id,
+    action: step.action,
+    result: "pending",
+  }));
+  const emitProgress = (currentStepId?: string) => {
+    input.onProgress?.({
+      runId,
+      status,
+      totalSteps: scenario.steps.length,
+      completedSteps: progressSteps.filter(
+        (step) => step.result !== "pending" && step.result !== "running",
+      ).length,
+      ...(currentStepId ? { currentStepId } : {}),
+      updatedAt: new Date().toISOString(),
+      steps: progressSteps.map((step) => ({ ...step })),
+    });
+  };
+  const setProgressStep = (
+    stepId: string,
+    result: ProgressStep["result"],
+    summary?: string,
+  ) => {
+    const progressStep = progressSteps.find((step) => step.stepId === stepId);
+    if (progressStep) {
+      progressStep.result = result;
+      if (summary) progressStep.summary = summary;
+    }
+    emitProgress(result === "running" ? stepId : undefined);
+  };
 
   const abortFromParent = () => controller.abort(input.signal?.reason);
   if (input.signal?.aborted) abortFromParent();
@@ -447,11 +480,17 @@ export async function runBrowserScenario(
           summary: "Skipped after an earlier failure or interruption",
           evidenceIds: [],
         });
+        setProgressStep(
+          step.id,
+          "skipped",
+          "Skipped after an earlier interruption",
+        );
         continue;
       }
 
       const stepStartedAt = new Date().toISOString();
       collector.setStep(step.id);
+      setProgressStep(step.id, "running");
       try {
         throwIfAborted();
         policy.assertStepAllowed(step);
@@ -531,6 +570,7 @@ export async function runBrowserScenario(
           summary: "Step completed",
           evidenceIds: [],
         });
+        setProgressStep(step.id, "passed", "Step completed");
       } catch (error) {
         if (
           error instanceof RunTimeoutError ||
@@ -554,6 +594,11 @@ export async function runBrowserScenario(
             summary: errorMessage(abortReason ?? error),
             evidenceIds: [],
           });
+          setProgressStep(
+            step.id,
+            "cancelled",
+            errorMessage(abortReason ?? error),
+          );
           continue;
         }
 
@@ -589,6 +634,7 @@ export async function runBrowserScenario(
           summary: errorMessage(error),
           evidenceIds: [],
         });
+        setProgressStep(step.id, "failed", errorMessage(error));
       }
     }
   } catch (error) {
@@ -634,6 +680,7 @@ export async function runBrowserScenario(
     limitations.push("Run was cancelled; results are partial");
   if (status === "failed")
     limitations.push("Run did not complete normally; results are partial");
+  emitProgress();
 
   return {
     schemaVersion: "1.0",
