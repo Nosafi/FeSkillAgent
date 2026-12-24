@@ -3,6 +3,8 @@ node_modules
 .git
 .verification
 artifacts
+release
+desktop-release
 **/dist
 **/.next
 **/test-results

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "./AppHeader";
-import { copy, type Locale } from "../lib/copy";
+import { copy } from "../lib/copy";
+import { useLocale } from "../lib/use-locale";
 import type { RunSummary, ScenarioSummary } from "../lib/types";
+import { getDesktopBridge } from "../lib/desktop";
 
 export function Dashboard() {
   const router = useRouter();
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useLocale();
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [selected, setSelected] = useState("");
@@ -44,6 +46,12 @@ export function Dashboard() {
         setError(true);
         setLoading(false);
       });
+    void Promise.resolve().then(async () => {
+      const desktop = getDesktopBridge();
+      if (!desktop) return;
+      const view = await desktop.getConfig();
+      if (active) setModel(view.config.ai.model);
+    });
     return () => {
       active = false;
     };

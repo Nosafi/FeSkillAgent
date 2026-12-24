@@ -9,6 +9,13 @@ export {
   type VerifiedAnalysis,
 } from "./analysis.js";
 export {
+  createDefaultDesktopConfig,
+  desktopConfigSchema,
+  targetConfigSchema,
+  type DesktopConfig,
+  type TargetConfig,
+} from "./desktop-config.js";
+export {
   evidenceSchema,
   evidenceTypeSchema,
   type Evidence,
@@ -43,8 +50,10 @@ export {
 export {
   scenarioActionNameSchema,
   scenarioSchema,
+  scenarioSelectorSchema,
   scenarioStepSchema,
   type Scenario,
   type ScenarioActionName,
+  type ScenarioSelector,
   type ScenarioStep,
 } from "./scenario.js";

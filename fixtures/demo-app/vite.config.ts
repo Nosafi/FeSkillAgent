@@ -77,6 +77,6 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4173,
     strictPort: true,
-    allowedHosts: ["demo-app"],
+    allowedHosts: ["demo-app", "127.0.0.1", "localhost"],
   },
 });

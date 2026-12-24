@@ -3,9 +3,14 @@ import {
   type IncomingMessage,
   type ServerResponse,
 } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { runRequestSchema, type Report } from "@feqa/contracts";
+import {
+  runRequestSchema,
+  targetConfigSchema,
+  type Report,
+} from "@feqa/contracts";
+import { probeAllowedTarget } from "@feqa/browser";
 import type { RunnerConfig } from "./config.js";
 import { RunStore, type RunRecord } from "./run-store.js";
 import { RunWorker, type ResolvedRunRequest } from "./run-worker.js";
@@ -88,10 +93,10 @@ export interface RunnerService {
 export async function startRunnerService(
   config: RunnerConfig,
 ): Promise<RunnerService> {
-  const catalog = new ScenarioCatalog([
-    config.goldenPath,
-    ...config.additionalGoldenPaths,
-  ]);
+  const catalog = new ScenarioCatalog(
+    [config.goldenPath, ...config.additionalGoldenPaths],
+    config.userScenariosDirectory,
+  );
   const store = new RunStore(config.databasePath);
   const worker = new RunWorker(
     store,
@@ -201,16 +206,97 @@ export async function startRunnerService(
         return;
       }
 
+      if (
+        config.apiToken &&
+        request.headers.authorization !== `Bearer ${config.apiToken}`
+      ) {
+        throw new HttpError(401, "UNAUTHORIZED", "Valid runner token required");
+      }
+
       if (method === "GET" && url.pathname === "/api/scenarios") {
         sendJson(response, 200, {
-          scenarios: catalog.all().map((entry) => ({
+          scenarios: catalog.list().map((entry) => ({
             id: entry.request.scenario.id,
             version: entry.request.scenario.version,
             description: entry.description,
             category: entry.category,
+            source: entry.source,
             spec: entry.request.spec,
+            scenario: entry.request.scenario,
           })),
         });
+        return;
+      }
+
+      if (method === "POST" && url.pathname === "/api/targets/test") {
+        if (!config.apiToken || config.publicDemo) {
+          throw new HttpError(
+            403,
+            "TARGET_TEST_DISABLED",
+            "Target testing requires the protected desktop configuration",
+          );
+        }
+        try {
+          const target = targetConfigSchema.parse(await readJson(request));
+          const result = await probeAllowedTarget(target);
+          sendJson(response, 200, result);
+        } catch (error) {
+          throw new HttpError(
+            400,
+            "TARGET_TEST_FAILED",
+            error instanceof Error ? error.message : String(error),
+          );
+        }
+        return;
+      }
+
+      if (method === "POST" && url.pathname === "/api/scenarios/custom") {
+        if (!config.allowCustomScenarios) {
+          throw new HttpError(
+            403,
+            "CUSTOM_SCENARIOS_DISABLED",
+            "Custom scenario library is disabled",
+          );
+        }
+        try {
+          const entry = await catalog.saveCustom(await readJson(request));
+          sendJson(response, 200, {
+            id: entry.request.scenario.id,
+            source: entry.source,
+          });
+        } catch (error) {
+          throw new HttpError(
+            400,
+            "INVALID_CUSTOM_SCENARIO",
+            error instanceof Error ? error.message : String(error),
+          );
+        }
+        return;
+      }
+
+      const customScenarioMatch = url.pathname.match(
+        /^\/api\/scenarios\/custom\/([^/]+)$/,
+      );
+      if (method === "DELETE" && customScenarioMatch) {
+        if (!config.allowCustomScenarios) {
+          throw new HttpError(
+            403,
+            "CUSTOM_SCENARIOS_DISABLED",
+            "Custom scenario library is disabled",
+          );
+        }
+        try {
+          await catalog.deleteCustom(
+            decodeURIComponent(customScenarioMatch[1]!),
+          );
+          sendJson(response, 200, { status: "deleted" });
+        } catch (error) {
+          throw new HttpError(
+            404,
+            "SCENARIO_NOT_FOUND",
+            error instanceof Error ? error.message : String(error),
+          );
+        }
         return;
       }
 
@@ -280,6 +366,35 @@ export async function startRunnerService(
         const requestValue: ResolvedRunRequest = { spec, scenario };
         const record = createRun(request, requestValue, suppliedScenario);
         sendJson(response, 202, { runId: record.id, status: record.status });
+        return;
+      }
+
+      if (
+        method === "POST" &&
+        url.pathname === "/api/maintenance/clear-history"
+      ) {
+        if (!config.apiToken || config.publicDemo) {
+          throw new HttpError(
+            403,
+            "MAINTENANCE_DISABLED",
+            "History clearing requires the protected desktop configuration",
+          );
+        }
+        const active = store
+          .list()
+          .some((record) => ["queued", "running"].includes(record.status));
+        if (active) {
+          throw new HttpError(
+            409,
+            "ACTIVE_RUNS_PRESENT",
+            "Finish or cancel active runs before clearing history",
+          );
+        }
+        store.clear();
+        await rm(config.artifactsDirectory, { recursive: true, force: true });
+        await mkdir(config.artifactsDirectory, { recursive: true });
+        await rm(config.evalReportPath, { force: true });
+        sendJson(response, 200, { status: "cleared" });
         return;
       }
 

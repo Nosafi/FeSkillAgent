@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "./AppHeader";
 import { EvidenceViewer } from "./EvidenceViewer";
-import { copy, type Locale } from "../lib/copy";
+import { copy } from "../lib/copy";
+import { useLocale } from "../lib/use-locale";
 import type { RunResponse } from "../lib/types";
 
 export function RunDetail({ runId }: { runId: string }) {
   const router = useRouter();
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useLocale();
   const [run, setRun] = useState<RunResponse | null>(null);
   const [error, setError] = useState(false);
   const [cancelSent, setCancelSent] = useState(false);

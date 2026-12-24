@@ -515,3 +515,93 @@ pre {
     grid-template-columns: 1fr;
   }
 }
+
+.scenario-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.scenario-list {
+  display: grid;
+  gap: 10px;
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.scenario-list-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #dfe2da;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scenario-list-item span {
+  color: #656c61;
+  font-size: 12px;
+}
+
+.scenario-editor {
+  display: grid;
+  gap: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 6px;
+}
+
+.wide-field {
+  grid-column: 1 / -1;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chip-row label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #dfe2da;
+  border-radius: 10px;
+}
+
+.import-label {
+  text-align: center;
+  cursor: pointer;
+}
+
+.import-label input {
+  display: none;
+}
+
+.editor-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .scenario-layout,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,9 @@ import type { Scenario, ScenarioStep } from "@feqa/contracts";
 export interface AllowedTarget {
   id: string;
   baseUrl: string;
+  allowedNavigations?: string[];
+  allowPrivateNetwork?: boolean;
+  timeoutMs?: number;
 }
 
 export class PolicyViolationError extends Error {
@@ -81,7 +84,12 @@ export class ActionPolicy {
     const pathAllowed = this.scenario.allowedNavigations.some(
       (allowed) => allowed === "*" || url.pathname.startsWith(allowed),
     );
-    if (!pathAllowed) {
+    const targetPathAllowed =
+      !this.target.allowedNavigations ||
+      this.target.allowedNavigations.some(
+        (allowed) => allowed === "*" || url.pathname.startsWith(allowed),
+      );
+    if (!pathAllowed || !targetPathAllowed) {
       throw new PolicyViolationError(
         `Navigation path ${url.pathname} is not allowlisted`,
         "navigation.path",

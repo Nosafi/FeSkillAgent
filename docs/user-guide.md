@@ -2,7 +2,7 @@
 
 Это практическое руководство по всему текущему функционалу проекта. Оно написано в формате **«что я хочу получить → какие шаги выполнить → какой результат должен появиться»**.
 
-> **Важно о текущей версии.** Приложение проверяет встроенный учебный сайт `demo-inventory`. Оно пока не предназначено для проверки произвольных адресов в интернете, production-систем и сайтов с авторизацией. Все дефекты в демо добавлены намеренно, чтобы работу проверок можно было повторить и измерить.
+> **Важно о текущей версии.** Console и Docker по умолчанию проверяют встроенный учебный сайт `demo-inventory`. Desktop дополнительно поддерживает пользовательские targets через явную конфигурацию и security policy. Production authentication и persistent profiles не поддерживаются. Дефекты встроенного демо добавлены намеренно, чтобы проверки можно было повторить и измерить.
 
 ## Быстрый переход к нужному результату
 
@@ -560,7 +560,7 @@ artifacts/evals/latest.json   Последний deterministic eval
 - **разовый custom scenario через API** — не изменяет встроенный golden dataset;
 - **постоянный preset** — появляется в выпадающем списке интерфейса и становится частью golden catalog.
 
-> Сейчас нет визуального редактора сценариев и преобразования произвольного текста в сценарий. Сценарий описывается JSON-объектом. Произвольные CSS-селекторы, JavaScript и shell-команды не поддерживаются.
+> Сценарий можно создать через страницу **Сценарии**, импортировать или отправить JSON через API. Преобразования свободного текста в сценарий нет. JavaScript и shell-команды не поддерживаются; selectors ограничены typed contract.
 
 ### 7.1. Поддерживаемые действия
 
@@ -1133,16 +1133,16 @@ Per-IP limiter хранится в памяти одного runner и сбра�
 
 ### 11.1. Runner и хранилище
 
-| Переменная                   | Значение по умолчанию                                            | Назначение                                                    |
-| :--------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------ |
-| `RUNNER_HOST`                | `127.0.0.1`; `0.0.0.0` в Compose                                 | Адрес прослушивания runner.                                   |
-| `RUNNER_PORT`                | `8787`                                                           | Порт runner. Web proxy по умолчанию ожидает именно его.       |
-| `RUNNER_DATABASE_PATH`       | `artifacts/runner.sqlite`                                        | Путь к SQLite.                                                |
-| `RUNNER_ARTIFACTS_DIRECTORY` | `artifacts/runs`                                                 | Папка отчётов и screenshots.                                  |
-| `EVAL_REPORT_PATH`           | `artifacts/evals/latest.json`                                    | Файл, который отдаёт `/api/evals/latest`.                     |
-| `RUNNER_GOLDEN_PATH`         | `evals/golden/week-2/scenarios.json`                             | Основной golden catalog. Week-4 catalog добавляется отдельно. |
-| `DEMO_TARGET_URL`            | `http://127.0.0.1:5173`; внутри Compose — `http://demo-app:5173` | Base URL единственного target `demo-inventory`.               |
-| `RUNNER_INTERNAL_URL`        | `http://127.0.0.1:8787`; `http://runner:8787` в Compose          | Server-only адрес runner для Next.js proxy.                   |
+| Переменная                   | Значение по умолчанию                                            | Назначение                                                                                      |
+| :--------------------------- | :--------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `RUNNER_HOST`                | `127.0.0.1`; `0.0.0.0` в Compose                                 | Адрес прослушивания runner.                                                                     |
+| `RUNNER_PORT`                | `8787`                                                           | Порт runner. Web proxy по умолчанию ожидает именно его.                                         |
+| `RUNNER_DATABASE_PATH`       | `artifacts/runner.sqlite`                                        | Путь к SQLite.                                                                                  |
+| `RUNNER_ARTIFACTS_DIRECTORY` | `artifacts/runs`                                                 | Папка отчётов и screenshots.                                                                    |
+| `EVAL_REPORT_PATH`           | `artifacts/evals/latest.json`                                    | Файл, который отдаёт `/api/evals/latest`.                                                       |
+| `RUNNER_GOLDEN_PATH`         | `evals/golden/week-2/scenarios.json`                             | Основной golden catalog. Week-4 catalog добавляется отдельно.                                   |
+| `DEMO_TARGET_URL`            | `http://127.0.0.1:5173`; внутри Compose — `http://demo-app:5173` | Base URL встроенного target `demo-inventory`; desktop targets задаются отдельной конфигурацией. |
+| `RUNNER_INTERNAL_URL`        | `http://127.0.0.1:8787`; `http://runner:8787` в Compose          | Server-only адрес runner для Next.js proxy.                                                     |
 
 ### 11.2. Policy и лимиты
 
@@ -1270,7 +1270,7 @@ JSON body ограничен 65 536 байтами. Неизвестные по�
 | `400 SCENARIO_MISMATCH`         | `id`, `version` и `targetId` сценария должны совпадать со spec.                   |
 | `400 MAX_STEPS_EXCEEDED`        | Уменьшите шаги или увеличьте `maxSteps`.                                          |
 | `400 BUDGET_CAP_REQUIRED`       | Задайте `maxCostUsd` или server-side `AI_MAX_COST_USD`.                           |
-| `403 TARGET_NOT_ALLOWLISTED`    | Используйте `demo-inventory`; другие targets не настроены.                        |
+| `403 TARGET_NOT_ALLOWLISTED`    | Используйте `demo-inventory` или явно настроенный desktop target.                 |
 | `403 CUSTOM_SCENARIOS_DISABLED` | Выключите public demo для локальной разработки или используйте preset.            |
 | `403 PAID_AI_DISABLED`          | В public demo AI по умолчанию запрещён; не включайте его без явной budget policy. |
 | `403 ARTIFACT_PATH_FORBIDDEN`   | Artifact path выходит за папку запуска и отклонён.                                |
@@ -1309,7 +1309,7 @@ JSON body ограничен 65 536 байтами. Неизвестные по�
 1. Проверьте <http://127.0.0.1:5173>.
 2. Локально перезапустите `pnpm demo:dev`.
 3. В Docker посмотрите `docker compose logs demo-app`.
-4. Не заменяйте `demo-inventory` на произвольный URL: текущий target allowlist рассчитан на встроенный fixture.
+4. В developer default используйте встроенный `demo-inventory`; внешний desktop target сначала добавьте через **Настройки → Targets**.
 
 ### Playwright сообщает, что Chromium не установлен
 
@@ -1425,10 +1425,9 @@ Runtime artifacts, test output, screenshots новых локальных зап
 
 Перед использованием результатов важно учитывать:
 
-- поддерживается только bundled `demo-inventory`, а не произвольные public/production URLs;
-- production authentication, credentials и persistent writes вне demo не поддерживаются;
+- console и Docker по умолчанию используют bundled `demo-inventory`; desktop external targets требуют явной настройки и не обеспечивают production authentication;
+- production credentials и persistent writes вне demo не поддерживаются;
 - нет самостоятельного AI-исследования сайта и генерации сценария из свободного текста;
-- нет visual scenario editor;
 - нет автоматического исправления кода, Spec-to-PR или GitHub writes;
 - метрики precision/recall/stability относятся только к 40 seeded fixtures;
 - visual baseline создаётся в том же run и browser environment, а не утверждается между релизами;
@@ -1446,7 +1445,80 @@ Runtime artifacts, test output, screenshots новых локальных зап
 
 ---
 
-## 17. Связанные документы
+## 17. Desktop-приложение для Windows
+
+### Установка и запуск
+
+1. Откройте [GitHub Releases](https://github.com/Nosafi/FeSkillAgent/releases).
+2. Скачайте `FeSkillAgent-Setup-<version>-x64.exe` и `SHA256SUMS.txt`, если они опубликованы.
+3. Запустите installer и выберите папку установки. Установка выполняется для текущего пользователя.
+4. Запустите **Frontend Quality Agent** через ярлык.
+5. Выберите сценарий и нажмите **Run check**.
+
+Node.js, pnpm, Docker, терминал и отдельно установленный Chromium не нужны. Preview-сборки без цифровой подписи могут вызывать SmartScreen warning; stable release должен быть подписан.
+
+### Данные и конфигурация
+
+Desktop хранит данные в `%APPDATA%/Frontend Quality Agent`:
+
+```text
+config.json       Версионированные настройки без plaintext secrets
+secrets.json      OS-encrypted values
+runner.sqlite     История и очередь
+scenarios/        Пользовательские сценарии
+runs/             Reports и screenshots
+evals/            Eval output
+logs/             Sanitized diagnostics
+```
+
+Настройки и отчёты сохраняются после restart и обновления. Экспорт конфигурации и diagnostics не включает API keys. Очистка истории требует подтверждения и удаляет runs/reports/evals без возможности восстановления.
+
+### Сценарии через форму
+
+1. Откройте **Сценарии → Новый сценарий**.
+2. Заполните ID, версию, description и target.
+3. Добавьте шаги: navigate, click, fill, assertions или reload.
+4. Для каждого шага выберите selector: `data-testid`, `role`, `label`, `text` или CSS.
+5. Настройте allowed actions/navigations, timeouts, viewport и checks.
+6. Нажмите **Сохранить и запустить**.
+
+Import/export JSON доступен на той же странице. Custom scenarios не меняют golden dataset из 40 сценариев и его eval-метрики.
+
+### Внешние targets
+
+1. Откройте **Настройки → Targets → Add target**.
+2. Укажите уникальный ID, base URL, allowed paths и timeout.
+3. Для localhost/private development target явно включите **Allow localhost / private network**.
+4. Нажмите **Test connection**, затем сохраните настройки.
+5. Создайте сценарий с этим target ID.
+
+По умолчанию private/loopback addresses запрещены. Redirects вручную проверяются по origin/path/DNS до открытия final URL. Downloads и browser permissions отключены. Production authentication и persistent profiles не входят в текущий scope.
+
+### AI в desktop
+
+1. Откройте **Настройки**.
+2. Выберите `mock` для offline-режима или `openai-compatible`.
+3. Для реального provider укажите base URL, model ID и API key.
+4. При необходимости задайте token prices и бюджеты.
+5. Сохраните настройки; runner безопасно перезапустится с новой конфигурацией.
+6. Нажмите **Test connection**. Для реального provider это небольшой платный вызов.
+7. Запустите сценарий с **AI summary**.
+
+Langfuse keys также хранятся в OS-encrypted storage. Подписка на desktop-приложение Kimi не заменяет отдельный API-доступ.
+
+### Разработка desktop
+
+```bash
+pnpm install --frozen-lockfile
+pnpm desktop:dev       # Electron с исходниками
+pnpm desktop:test      # Unit + Electron E2E
+pnpm desktop:build     # Resources, Chromium и NSIS installer
+pnpm desktop:smoke     # Production win-unpacked smoke
+```
+
+Старые console и Docker команды продолжают работать независимо.
+
+## 18. Связанные документы
 
 - [README — установка и краткий обзор](../README.md)
 - [Архитектура](architecture.md)

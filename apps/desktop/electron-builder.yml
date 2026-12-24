@@ -1,0 +1,29 @@
+appId: com.nosafi.feqa
+productName: Frontend Quality Agent
+directories:
+  output: ../../release
+  buildResources: ../../resources
+files:
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: ../../artifacts/desktop-resources/services
+    to: services
+  - from: ../../artifacts/desktop-resources/evals
+    to: evals
+  - from: ../../artifacts/desktop-resources/chromium
+    to: chromium
+win:
+  icon: ../../resources/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: FeSkillAgent-Setup-${version}-x64.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Frontend Quality Agent

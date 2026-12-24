@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AppHeader } from "./AppHeader";
-import { copy, type Locale } from "../lib/copy";
+import { copy } from "../lib/copy";
+import { useLocale } from "../lib/use-locale";
 import type { EvalReport } from "../lib/types";
 
 function metric(value: number | null): string {
@@ -10,7 +11,7 @@ function metric(value: number | null): string {
 }
 
 export function MetricsView() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useLocale();
   const [report, setReport] = useState<EvalReport | null>(null);
   const [missing, setMissing] = useState(false);
   const t = copy[locale];

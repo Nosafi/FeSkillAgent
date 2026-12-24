@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evidenceSchema } from "../src/evidence.js";
 import { runSpecSchema, type RunSpec } from "../src/run-spec.js";
+import { scenarioSchema } from "../src/scenario.js";
 
 const validRunSpec: RunSpec = {
   schemaVersion: "1.0",
@@ -39,6 +40,33 @@ describe("runSpecSchema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("scenario schema compatibility", () => {
+  it("accepts typed selectors in schema 1.1", () => {
+    const scenario = scenarioSchema.parse({
+      schemaVersion: "1.1",
+      id: "external-role-check",
+      version: "1.0.0",
+      targetId: "external-test",
+      preconditions: [],
+      allowedNavigations: ["/"],
+      allowedActions: ["click", "assert_visible"],
+      forbiddenActions: [],
+      steps: [
+        {
+          id: "submit",
+          action: "click",
+          target: "Submit order",
+          selector: { kind: "role", role: "button", name: "Submit order" },
+        },
+      ],
+      fixtures: {},
+      timeouts: { stepMs: 4000, runMs: 15000 },
+      tags: ["external"],
+    });
+    expect(scenario.schemaVersion).toBe("1.1");
   });
 });
 

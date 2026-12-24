@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { scenarioSchema } from "@feqa/contracts";
 import { ActionPolicy, PolicyViolationError } from "../src/action-policy.js";
 import { redactUrl, redactValue } from "../src/redaction.js";
+import {
+  assertTargetUrlAllowed,
+  isPrivateAddress,
+  NetworkPolicyError,
+} from "../src/network-policy.js";
 
 const scenario = scenarioSchema.parse({
   schemaVersion: "1.0",
@@ -55,6 +60,28 @@ describe("ActionPolicy", () => {
       true,
     );
     expect(policy.isRequestAllowed("https://example.com/collect")).toBe(false);
+  });
+});
+
+describe("target network policy", () => {
+  it("recognizes private and reserved addresses", () => {
+    expect(isPrivateAddress("127.0.0.1")).toBe(true);
+    expect(isPrivateAddress("192.168.1.10")).toBe(true);
+    expect(isPrivateAddress("::1")).toBe(true);
+    expect(isPrivateAddress("8.8.8.8")).toBe(false);
+  });
+
+  it("blocks localhost unless explicitly allowed", async () => {
+    const target = { id: "external", baseUrl: "http://127.0.0.1:9000" };
+    await expect(
+      assertTargetUrlAllowed(target, target.baseUrl),
+    ).rejects.toThrow(NetworkPolicyError);
+    await expect(
+      assertTargetUrlAllowed(
+        { ...target, allowPrivateNetwork: true },
+        target.baseUrl,
+      ),
+    ).resolves.toBeUndefined();
   });
 });
 

@@ -1,11 +1,13 @@
-import type { Report, RunProgress, RunSpec } from "@feqa/contracts";
+import type { Report, RunProgress, RunSpec, Scenario } from "@feqa/contracts";
 
 export interface ScenarioSummary {
   id: string;
   version: string;
   description: string;
   category: string;
+  source: "golden" | "custom";
   spec: RunSpec;
+  scenario: Scenario;
 }
 
 export interface RunSummary {
