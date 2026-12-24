@@ -32,8 +32,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @feqa/demo-app exec playwright install chromium
-      - run: pnpm --filter @feqa/desktop test
       - run: pnpm build
+      - run: pnpm --filter @feqa/desktop test
       - run: pnpm --filter @feqa/desktop test:browser
       - uses: actions/upload-artifact@v6
         if: failure()
