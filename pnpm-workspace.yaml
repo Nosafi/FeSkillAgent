@@ -8,6 +8,11 @@ minimumReleaseAgeExclude:
   - ai@7.1.18
 allowBuilds:
   esbuild: true
+peerDependencyRules:
+  allowedVersions:
+    chokidar: 6.0.0
+allowedDeprecatedVersions:
+  node-domexception: 1.0.0
 permissions:
   "@mastra/core":
     skills: false

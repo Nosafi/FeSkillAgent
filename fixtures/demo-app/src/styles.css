@@ -486,7 +486,7 @@ footer {
   margin: 0 auto;
   padding: 24px 0;
   border-top: 1px solid #ffffff0f;
-  color: #777b73;
+  color: #9c9f98;
   font-size: 12px;
 }
 
@@ -553,4 +553,43 @@ footer {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.a11y-fixture,
+.late-content {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: #20221f;
+}
+
+.a11y-scroll {
+  height: 40px;
+  overflow: auto;
+}
+
+.visual-layout .inventory-layout {
+  grid-template-columns: 1fr;
+}
+
+.visual-clipping .details-panel {
+  height: 220px;
+  overflow: hidden;
+}
+
+.visual-wrong-state .item-row[aria-pressed="true"] {
+  background: #5b2b2b;
+}
+
+.visual-responsive.app-shell {
+  min-width: 1500px;
+}
+
+.visual-typography h1 {
+  font-size: 64px;
+}
+
+.visual-spacing .page-heading {
+  margin-bottom: 96px;
 }

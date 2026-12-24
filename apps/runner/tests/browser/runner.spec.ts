@@ -10,7 +10,10 @@ import {
 import { startRunnerService, type RunnerService } from "../../src/server.js";
 
 const config = loadConfig();
-const catalog = new ScenarioCatalog(config.goldenPath);
+const catalog = new ScenarioCatalog([
+  config.goldenPath,
+  ...config.additionalGoldenPaths,
+]);
 const runtimeDirectory = path.join(
   import.meta.dirname,
   "../../test-results/runtime",

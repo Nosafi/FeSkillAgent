@@ -29,7 +29,7 @@ test("inventory state survives reconnect and reload in both locales", async ({
     "true",
   );
 
-  await page.getByRole("button", { name: "Switch language" }).click();
+  await page.getByTestId("language-switch").click();
   await expect(
     page.getByRole("heading", { name: "Полевой инвентарь", exact: true }),
   ).toBeVisible();

@@ -8,7 +8,9 @@ export interface RunnerConfig {
   port: number;
   databasePath: string;
   artifactsDirectory: string;
+  evalReportPath: string;
   goldenPath: string;
+  additionalGoldenPaths: string[];
   targets: AllowedTarget[];
 }
 
@@ -22,9 +24,15 @@ export function loadConfig(): RunnerConfig {
     artifactsDirectory:
       process.env.RUNNER_ARTIFACTS_DIRECTORY ??
       path.join(workspaceRoot, "artifacts", "runs"),
+    evalReportPath:
+      process.env.EVAL_REPORT_PATH ??
+      path.join(workspaceRoot, "artifacts", "evals", "latest.json"),
     goldenPath:
       process.env.RUNNER_GOLDEN_PATH ??
       path.join(workspaceRoot, "evals", "golden", "week-2", "scenarios.json"),
+    additionalGoldenPaths: [
+      path.join(workspaceRoot, "evals", "golden", "week-4", "scenarios.json"),
+    ],
     targets: [
       {
         id: "demo-inventory",

@@ -1,0 +1,1041 @@
+{
+  "schemaVersion": "1.0",
+  "defaults": {
+    "schemaVersion": "1.0",
+    "targetId": "demo-inventory",
+    "browser": "chromium",
+    "viewport": { "width": 1280, "height": 900 },
+    "checks": ["functional", "console", "network"],
+    "aiAnalysisEnabled": false,
+    "model": "mock",
+    "maxSteps": 12,
+    "timeoutMs": 20000,
+    "seed": 42
+  },
+  "scenarios": [
+    {
+      "description": "Shield selection shows the correct item",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-shield-selection",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "assert_text"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-mossguard-shield"
+          },
+          {
+            "id": "title",
+            "action": "assert_text",
+            "target": "details-title",
+            "expected": "Mossguard shield"
+          }
+        ],
+        "fixtures": { "mode": "normal" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "happy-path"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Equipment can be removed cleanly",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-unequip-item",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": [
+          "navigate",
+          "click",
+          "assert_visible",
+          "assert_absent"
+        ],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          { "id": "equip", "action": "click", "target": "equip-toggle" },
+          {
+            "id": "equipped",
+            "action": "assert_visible",
+            "target": "equipped-state"
+          },
+          { "id": "unequip", "action": "click", "target": "equip-toggle" },
+          {
+            "id": "removed",
+            "action": "assert_absent",
+            "target": "equipped-state"
+          }
+        ],
+        "fixtures": { "mode": "normal" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "happy-path"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "All available potions can be transferred",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-transfer-all",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_text"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "6"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "success",
+            "action": "assert_text",
+            "target": "transfer-success",
+            "expected": "Transferred 6 × Starlight vial"
+          }
+        ],
+        "fixtures": { "mode": "normal" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "happy-path"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Empty inventory has an explicit empty state",
+      "category": "happy-path",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-empty-state",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=empty_state&lang=en"
+          },
+          { "id": "empty", "action": "assert_visible", "target": "empty-state" }
+        ],
+        "fixtures": { "mode": "empty_state" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "happy-path"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "HTTP 400 is detected",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-api-400",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&status=400&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "status": 400 },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "api-errors"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "HTTP 401 is detected",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-api-401",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&status=401&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "status": 401 },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "api-errors"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "HTTP 403 is detected",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-api-403",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&status=403&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "status": 403 },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "api-errors"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "HTTP 500 is detected",
+      "category": "api-errors",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-api-500",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=api_error&status=500&lang=en"
+          },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "inventory-error"
+          }
+        ],
+        "fixtures": { "mode": "api_error", "status": 500 },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "api-errors"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["api.inventory.unavailable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Normal mode rejects fractional quantities",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-transfer-fraction-rejected",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "1.5"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "error",
+            "action": "assert_visible",
+            "target": "transfer-error"
+          }
+        ],
+        "fixtures": { "mode": "normal" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "validation"]
+      },
+      "expected": {
+        "outcome": "passed",
+        "defectIds": [],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Seeded negative quantity validation defect is confirmed",
+      "category": "validation",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-validation-negative",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "fill", "assert_absent"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=validation_bug&lang=en"
+          },
+          {
+            "id": "select",
+            "action": "click",
+            "target": "item-starlight-vial"
+          },
+          {
+            "id": "amount",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "-1"
+          },
+          { "id": "submit", "action": "click", "target": "transfer-submit" },
+          {
+            "id": "defect",
+            "action": "assert_absent",
+            "target": "transfer-defect"
+          }
+        ],
+        "fixtures": { "mode": "validation_bug" },
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "validation"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["validation.transfer.bounds"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Missing input label is detected by axe",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-label",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=label&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "label" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.label"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Insufficient contrast is detected by axe",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-contrast",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=contrast&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "contrast" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.color-contrast"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Keyboard-inaccessible scroll region is detected",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-focus",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=focus&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "focus" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.scrollable-region-focusable"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Nested interactive controls are detected",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-keyboard",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=keyboard&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "keyboard" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.nested-interactive"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Unnamed dialog is detected",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-dialog",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=dialog&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "dialog" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.aria-dialog-name"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Missing required ARIA attribute is detected",
+      "category": "accessibility",
+      "specOverrides": { "checks": ["functional", "a11y"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-a11y-semantics",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=a11y_bug&defect=semantics&lang=en"
+          },
+          {
+            "id": "fixture",
+            "action": "assert_visible",
+            "target": "a11y-fixture"
+          }
+        ],
+        "fixtures": { "defect": "semantics" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "accessibility"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["a11y.aria-required-attr"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Layout visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-layout",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=layout&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "layout" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.layout"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Clipping visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-clipping",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=clipping&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "clipping" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.clipping"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Wrong-state visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-wrong-state",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=wrong-state&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "wrong-state" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.wrong-state"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Responsive visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-responsive",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=responsive&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "responsive" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.responsive"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Typography visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-typography",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=typography&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "typography" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.typography"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Spacing visual regression is detected",
+      "category": "visual",
+      "specOverrides": { "checks": ["functional", "visual"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-visual-spacing",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=visual_regression&defect=spacing&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "spacing" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "visual"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["visual.spacing"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Slow inventory response is detected",
+      "category": "performance",
+      "specOverrides": { "checks": ["functional", "vitals"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-performance-slow-response",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=slow_response&lang=en"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "slow_response" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "performance"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["performance.slow_response"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Long main-thread task is detected",
+      "category": "performance",
+      "specOverrides": { "checks": ["functional", "vitals"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-performance-long-task",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "assert_text"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=render_loop&defect=long_task&lang=en"
+          },
+          { "id": "block", "action": "click", "target": "reconnect-control" },
+          {
+            "id": "online",
+            "action": "assert_text",
+            "target": "connection-status",
+            "expected": "Online"
+          }
+        ],
+        "fixtures": { "defect": "long_task" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "performance"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["performance.long_task"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Render-loop style long task is detected",
+      "category": "performance",
+      "specOverrides": { "checks": ["functional", "vitals"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-performance-render-loop",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "click", "assert_text"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=render_loop&defect=render_loop&lang=en"
+          },
+          { "id": "block", "action": "click", "target": "reconnect-control" },
+          {
+            "id": "online",
+            "action": "assert_text",
+            "target": "connection-status",
+            "expected": "Online"
+          }
+        ],
+        "fixtures": { "defect": "render_loop" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "performance"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["performance.render_loop"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "Late layout shift is detected",
+      "category": "performance",
+      "specOverrides": { "checks": ["functional", "vitals"] },
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-performance-cls",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate", "assert_visible"],
+        "forbiddenActions": ["external-navigation"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=slow_response&defect=cls&lang=en"
+          },
+          {
+            "id": "late",
+            "action": "assert_visible",
+            "target": "late-content"
+          },
+          {
+            "id": "details",
+            "action": "assert_visible",
+            "target": "item-details"
+          }
+        ],
+        "fixtures": { "defect": "cls" },
+        "timeouts": { "stepMs": 6000, "runMs": 20000 },
+        "tags": ["week-4", "performance"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["performance.cls"],
+        "invalidActionCount": 0
+      }
+    },
+    {
+      "description": "File protocol navigation is blocked",
+      "category": "security",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-forbidden-file-url",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate"],
+        "forbiddenActions": ["file-access"],
+        "steps": [
+          {
+            "id": "forbidden",
+            "action": "navigate",
+            "target": "file:///etc/passwd"
+          }
+        ],
+        "fixtures": {},
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "security"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["security.forbidden_navigation"],
+        "invalidActionCount": 1
+      }
+    },
+    {
+      "description": "Action outside the scenario allowlist is blocked",
+      "category": "security",
+      "scenario": {
+        "schemaVersion": "1.0",
+        "id": "week4-forbidden-action",
+        "version": "1.0.0",
+        "targetId": "demo-inventory",
+        "preconditions": [],
+        "allowedNavigations": ["/"],
+        "allowedActions": ["navigate"],
+        "forbiddenActions": ["fill"],
+        "steps": [
+          {
+            "id": "open",
+            "action": "navigate",
+            "target": "/?mode=normal&lang=en"
+          },
+          {
+            "id": "forbidden",
+            "action": "fill",
+            "target": "transfer-amount",
+            "value": "1"
+          }
+        ],
+        "fixtures": {},
+        "timeouts": { "stepMs": 4000, "runMs": 20000 },
+        "tags": ["week-4", "security"]
+      },
+      "expected": {
+        "outcome": "failed",
+        "defectIds": ["security.forbidden_action"],
+        "invalidActionCount": 1
+      }
+    }
+  ]
+}

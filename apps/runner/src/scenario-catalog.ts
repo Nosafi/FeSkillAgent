@@ -25,6 +25,7 @@ interface GoldenFile {
     description: string;
     category: string;
     scenario: Scenario;
+    specOverrides?: Partial<RunSpec>;
     expected: GoldenScenario["expected"];
   }>;
 }
@@ -32,12 +33,19 @@ interface GoldenFile {
 export class ScenarioCatalog {
   private readonly entries = new Map<string, GoldenScenario>();
 
-  constructor(filePath: string) {
+  constructor(filePaths: string | string[]) {
+    for (const filePath of Array.isArray(filePaths) ? filePaths : [filePaths]) {
+      this.load(filePath);
+    }
+  }
+
+  private load(filePath: string): void {
     const parsed = JSON.parse(readFileSync(filePath, "utf8")) as GoldenFile;
     for (const entry of parsed.scenarios) {
       const scenario = scenarioSchema.parse(entry.scenario);
       const spec = runSpecSchema.parse({
         ...parsed.defaults,
+        ...entry.specOverrides,
         targetId: scenario.targetId,
         scenarioId: scenario.id,
         scenarioVersion: scenario.version,

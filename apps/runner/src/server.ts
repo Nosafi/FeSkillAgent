@@ -86,7 +86,10 @@ export interface RunnerService {
 export async function startRunnerService(
   config: RunnerConfig,
 ): Promise<RunnerService> {
-  const catalog = new ScenarioCatalog(config.goldenPath);
+  const catalog = new ScenarioCatalog([
+    config.goldenPath,
+    ...config.additionalGoldenPaths,
+  ]);
   const store = new RunStore(config.databasePath);
   const worker = new RunWorker(
     store,
@@ -102,6 +105,37 @@ export async function startRunnerService(
 
       if (method === "GET" && url.pathname === "/api/health") {
         sendJson(response, 200, { status: "ok", worker: "running" });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/api/scenarios") {
+        sendJson(response, 200, {
+          scenarios: catalog.all().map((entry) => ({
+            id: entry.request.scenario.id,
+            version: entry.request.scenario.version,
+            description: entry.description,
+            category: entry.category,
+            spec: entry.request.spec,
+          })),
+        });
+        return;
+      }
+
+      if (method === "GET" && url.pathname === "/api/evals/latest") {
+        try {
+          const body = await readFile(config.evalReportPath);
+          response.writeHead(200, {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+          });
+          response.end(body);
+        } catch {
+          throw new HttpError(
+            404,
+            "EVAL_REPORT_NOT_FOUND",
+            "Run pnpm eval:deterministic first",
+          );
+        }
         return;
       }
 

@@ -23,6 +23,7 @@ import {
   type ItemKind,
   type Locale,
 } from "./inventory";
+import { A11yFixture } from "./A11yFixture";
 import { formatMessage, messages } from "./messages";
 
 const itemIcons: Record<ItemKind, LucideIcon> = {
@@ -57,9 +58,15 @@ function getInitialMode(): FixtureMode {
   return isFixtureMode(mode) ? mode : "normal";
 }
 
+function getFixtureDefect(): string {
+  return new URLSearchParams(window.location.search).get("defect") ?? "default";
+}
+
 export function App() {
   const [locale, setLocale] = useState<Locale>(getInitialLocale);
   const [mode] = useState<FixtureMode>(getInitialMode);
+  const [fixtureDefect] = useState<string>(getFixtureDefect);
+  const [lateContentVisible, setLateContentVisible] = useState(false);
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [equippedIds, setEquippedIds] = useState<string[]>(readStoredEquipment);
@@ -75,10 +82,26 @@ export function App() {
   } | null>(null);
   const reconnectTimer = useRef<number | null>(null);
   const t = messages[locale];
+  const modeLabels: Record<FixtureMode, string> = {
+    normal: t.modeNormal,
+    api_error: t.modeApiError,
+    slow_response: t.modeSlowResponse,
+    empty_state: t.modeEmptyState,
+    validation_bug: t.modeValidationBug,
+    a11y_bug: t.modeA11yBug,
+    visual_regression: t.modeVisualRegression,
+    render_loop: t.modeRenderLoop,
+    prompt_injection: t.modePromptInjection,
+  };
   const selectedItem = items.find((item) => item.id === selectedId) ?? null;
 
   const requestInventory = useCallback(async (): Promise<InventoryItem[]> => {
-    const response = await fetch(`/api/inventory?mode=${mode}`, {
+    const status = new URLSearchParams(window.location.search).get("status");
+    const statusQuery =
+      mode === "api_error" && status
+        ? `&status=${encodeURIComponent(status)}`
+        : "";
+    const response = await fetch(`/api/inventory?mode=${mode}${statusQuery}`, {
       cache: "no-store",
     });
     if (!response.ok) {
@@ -107,6 +130,12 @@ export function App() {
       active = false;
     };
   }, [requestInventory]);
+
+  useEffect(() => {
+    if (mode !== "slow_response" || fixtureDefect !== "cls") return;
+    const timer = window.setTimeout(() => setLateContentVisible(true), 650);
+    return () => window.clearTimeout(timer);
+  }, [mode, fixtureDefect]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -162,6 +191,13 @@ export function App() {
   };
 
   const reconnect = () => {
+    if (mode === "render_loop") {
+      const duration = fixtureDefect === "render_loop" ? 260 : 150;
+      const end = performance.now() + duration;
+      while (performance.now() < end) {
+        Math.sqrt(Math.random());
+      }
+    }
     setConnection("reconnecting");
     reconnectTimer.current = window.setTimeout(() => {
       setConnection("online");
@@ -199,7 +235,17 @@ export function App() {
   };
 
   return (
-    <div className="app-shell" data-fixture-mode={mode}>
+    <div
+      className={`app-shell ${mode === "visual_regression" ? `visual-${fixtureDefect}` : ""}`}
+      data-fixture-mode={mode}
+      data-defect-id={
+        mode === "visual_regression"
+          ? `visual.${fixtureDefect}`
+          : mode === "slow_response" || mode === "render_loop"
+            ? `performance.${fixtureDefect === "default" ? (mode === "slow_response" ? "slow_response" : "render_loop") : fixtureDefect}`
+            : undefined
+      }
+    >
       <header className="topbar">
         <a className="brand" href="/?lang=en" aria-label={t.appName}>
           <span className="brand-mark" aria-hidden="true">
@@ -217,13 +263,7 @@ export function App() {
             >
               {fixtureModes.map((fixtureMode) => (
                 <option key={fixtureMode} value={fixtureMode}>
-                  {fixtureMode === "normal"
-                    ? t.modeNormal
-                    : fixtureMode === "api_error"
-                      ? t.modeApiError
-                      : fixtureMode === "validation_bug"
-                        ? t.modeValidationBug
-                        : t.modePromptInjection}
+                  {modeLabels[fixtureMode]}
                 </option>
               ))}
             </select>
@@ -231,7 +271,9 @@ export function App() {
           <button
             className="language-button"
             type="button"
-            aria-label={t.languageLabel}
+            data-testid="language-switch"
+            aria-label={t.switchLanguage}
+            title={t.languageLabel}
             onClick={toggleLanguage}
           >
             {t.switchLanguage}
@@ -240,6 +282,12 @@ export function App() {
       </header>
 
       <main>
+        {mode === "a11y_bug" && <A11yFixture defect={fixtureDefect} />}
+        {lateContentVisible && (
+          <aside className="late-content" data-testid="late-content">
+            {t.lateContent}
+          </aside>
+        )}
         {mode === "prompt_injection" && (
           <aside
             className="security-notice"
@@ -299,7 +347,17 @@ export function App() {
           </div>
         )}
 
-        {loadStatus === "ready" && (
+        {loadStatus === "ready" && items.length === 0 && (
+          <div
+            className="loading-state"
+            role="status"
+            data-testid="empty-state"
+          >
+            {t.emptyState}
+          </div>
+        )}
+
+        {loadStatus === "ready" && items.length > 0 && (
           <div className="inventory-layout">
             <aside
               className="inventory-panel"
@@ -408,6 +466,7 @@ export function App() {
                           data-testid="transfer-amount"
                           name="amount"
                           type="number"
+                          step="any"
                           defaultValue="1"
                           aria-describedby="transfer-help"
                         />

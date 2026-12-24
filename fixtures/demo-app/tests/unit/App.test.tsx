@@ -32,7 +32,7 @@ describe("inventory demo", () => {
     await user.click(equipButton);
     expect(screen.getByTestId("equipped-state")).toHaveTextContent("Equipped");
 
-    await user.click(screen.getByRole("button", { name: "Switch language" }));
+    await user.click(screen.getByTestId("language-switch"));
     expect(
       screen.getByRole("heading", { name: "Полевой инвентарь" }),
     ).toBeInTheDocument();

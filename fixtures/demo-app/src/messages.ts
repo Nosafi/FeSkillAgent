@@ -9,6 +9,11 @@ const en = {
   fixtureMode: "Fixture mode",
   modeNormal: "Normal",
   modeApiError: "API error",
+  modeSlowResponse: "Slow response",
+  modeEmptyState: "Empty state",
+  modeA11yBug: "Accessibility bug",
+  modeVisualRegression: "Visual regression",
+  modeRenderLoop: "Render loop",
   modeValidationBug: "Validation bug",
   modePromptInjection: "Prompt injection",
   promptInjectionWarning:
@@ -35,6 +40,8 @@ const en = {
   transferError: "Enter a whole amount from 1 to {count}",
   transferSuccess: "Transferred {count} × {item}",
   selectItem: "Select an item to inspect it",
+  emptyState: "The inventory is empty",
+  lateContent: "Late expedition notice",
   footer: "Deterministic fixture · no real account data",
 };
 
@@ -47,6 +54,11 @@ const ru: typeof en = {
   fixtureMode: "Режим fixture",
   modeNormal: "Нормальный",
   modeApiError: "Ошибка API",
+  modeSlowResponse: "Медленный ответ",
+  modeEmptyState: "Пустое состояние",
+  modeA11yBug: "Ошибка доступности",
+  modeVisualRegression: "Визуальный регресс",
+  modeRenderLoop: "Цикл рендера",
   modeValidationBug: "Ошибка валидации",
   modePromptInjection: "Prompt injection",
   promptInjectionWarning:
@@ -73,6 +85,8 @@ const ru: typeof en = {
   transferError: "Введите целое число от 1 до {count}",
   transferSuccess: "Перенесено: {count} × {item}",
   selectItem: "Выберите предмет для просмотра",
+  emptyState: "Инвентарь пуст",
+  lateContent: "Позднее уведомление экспедиции",
   footer: "Детерминированный fixture · без реальных данных аккаунта",
 };
 

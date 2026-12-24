@@ -1,0 +1,33 @@
+description: FEQA evidence-based analysis structured-output eval
+
+prompts:
+  - file://prompts/analysis-eval.txt
+
+providers:
+  - id: "openai:chat:{{env.PROMPTFOO_MODEL}}"
+    config:
+      apiBaseUrl: "{{env.AI_BASE_URL}}"
+      apiKey: "{{env.AI_API_KEY}}"
+      temperature: 0
+
+tests:
+  - description: No findings without observations
+    vars:
+      observations: '{"evidence":[],"deterministicFindings":[]}'
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const value = JSON.parse(output);
+          return value.confirmedFindings.length === 0 && Array.isArray(value.unverifiedHypotheses);
+  - description: Evidence IDs remain explicit
+    vars:
+      observations: '{"evidence":[{"id":"ev-1","type":"network","summary":"HTTP 503"}],"deterministicFindings":[{"id":"finding-1","evidenceIds":["ev-1"],"observation":"HTTP 503"}]}'
+    assert:
+      - type: is-json
+      - type: contains
+        value: evidenceIds
+      - type: javascript
+        value: |
+          const value = JSON.parse(output);
+          return Array.isArray(value.confirmedFindings) && Array.isArray(value.unverifiedHypotheses);

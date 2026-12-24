@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { inventoryItems, isFixtureMode } from "./src/inventory.ts";
 
 function inventoryApi(): Plugin {
-  const handler = (
+  const handler = async (
     request: IncomingMessage,
     response: ServerResponse,
     next: (error?: Error) => void,
@@ -29,7 +29,13 @@ function inventoryApi(): Plugin {
     const mode = isFixtureMode(requestedMode) ? requestedMode : "normal";
 
     if (mode === "api_error") {
-      response.statusCode = 503;
+      const requestedStatus = Number(url.searchParams.get("status"));
+      response.statusCode =
+        Number.isInteger(requestedStatus) &&
+        requestedStatus >= 400 &&
+        requestedStatus <= 599
+          ? requestedStatus
+          : 503;
       response.end(
         JSON.stringify({
           code: "INVENTORY_UNAVAILABLE",
@@ -39,8 +45,14 @@ function inventoryApi(): Plugin {
       return;
     }
 
+    if (mode === "slow_response") {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+
     response.statusCode = 200;
-    response.end(JSON.stringify({ items: inventoryItems }));
+    response.end(
+      JSON.stringify({ items: mode === "empty_state" ? [] : inventoryItems }),
+    );
   };
 
   return {
@@ -65,5 +77,6 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4173,
     strictPort: true,
+    allowedHosts: ["demo-app"],
   },
 });

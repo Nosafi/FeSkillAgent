@@ -1,0 +1,68 @@
+services:
+  demo-app:
+    build: .
+    command: pnpm --filter @feqa/demo-app preview --host 0.0.0.0 --port 5173
+    expose:
+      - "5173"
+    ports:
+      - "5173:5173"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  runner:
+    build: .
+    command: pnpm --filter @feqa/runner start
+    environment:
+      RUNNER_HOST: 0.0.0.0
+      RUNNER_DATABASE_PATH: /app/artifacts/runner.sqlite
+      RUNNER_ARTIFACTS_DIRECTORY: /app/artifacts/runs
+      EVAL_REPORT_PATH: /app/artifacts/evals/latest.json
+      DEMO_TARGET_URL: http://demo-app:5173
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    volumes:
+      - runner-data:/app/artifacts
+    ports:
+      - "8787:8787"
+    depends_on:
+      demo-app:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    command: pnpm --filter @feqa/web start
+    environment:
+      RUNNER_INTERNAL_URL: http://runner:8787
+      NEXT_TELEMETRY_DISABLED: 1
+    ports:
+      - "3000:3000"
+    depends_on:
+      runner:
+        condition: service_healthy
+
+volumes:
+  runner-data:

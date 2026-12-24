@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import type {
   Evidence,
   Finding,
@@ -21,6 +22,12 @@ import {
   type AllowedTarget,
 } from "./action-policy.js";
 import { ObservationCollector } from "./collectors/observation-collector.js";
+import { collectAccessibility } from "./collectors/accessibility.js";
+import { compareVisualScreenshots } from "./collectors/visual-diff.js";
+import {
+  collectWebVitals,
+  installVitalsObserver,
+} from "./collectors/web-vitals.js";
 
 export class RunCancelledError extends Error {
   constructor() {
@@ -100,9 +107,13 @@ function findingFromEvidence(
       ? "network.http_error"
       : evidence.type === "page_error"
         ? "page.uncaught_error"
-        : evidence.type === "console"
-          ? "console.error"
-          : "scenario.assertion";
+        : evidence.type === "a11y"
+          ? "accessibility.violation"
+          : evidence.type === "visual_diff"
+            ? "visual.regression"
+            : evidence.type === "web_vital"
+              ? "performance.regression"
+              : "scenario.assertion";
 
   return {
     id: `finding-${runId}-${String(index + 1).padStart(3, "0")}`,
@@ -114,7 +125,13 @@ function findingFromEvidence(
           ? "Uncaught browser error"
           : evidence.type === "console"
             ? "Browser console error"
-            : "Scenario assertion failed",
+            : evidence.type === "a11y"
+              ? "Accessibility violation"
+              : evidence.type === "visual_diff"
+                ? "Visual regression detected"
+                : evidence.type === "web_vital"
+                  ? "Web Vitals regression"
+                  : "Scenario assertion failed",
     severity: isPolicy || evidence.type === "page_error" ? "high" : "medium",
     status: "confirmed",
     evidenceIds: [
@@ -172,7 +189,15 @@ function buildFindings(
   }
 
   for (const entry of evidence) {
-    if (entry.type === "network" || entry.type === "page_error") {
+    const isSpecialCheck =
+      entry.type === "a11y" ||
+      (entry.type === "visual_diff" && entry.sanitizedData.passed === false) ||
+      (entry.type === "web_vital" && entry.sanitizedData.failed === true);
+    if (
+      entry.type === "network" ||
+      entry.type === "page_error" ||
+      isSpecialCheck
+    ) {
       findings.push(
         findingFromEvidence(
           runId,
@@ -303,6 +328,36 @@ async function executeStep(
   }
 }
 
+async function captureVisualBaseline(
+  context: BrowserContext,
+  policy: ActionPolicy,
+  scenario: Scenario,
+  runDirectory: string,
+): Promise<string | undefined> {
+  const navigation = scenario.steps.find((step) => step.action === "navigate");
+  if (!navigation) return undefined;
+  const url = new URL(policy.resolveNavigation(navigation.target));
+  url.searchParams.set("mode", "normal");
+  url.searchParams.delete("defect");
+  url.searchParams.delete("status");
+  const baselinePage = await context.newPage();
+  try {
+    await baselinePage.goto(url.toString(), { waitUntil: "domcontentloaded" });
+    await baselinePage
+      .getByTestId("item-details")
+      .waitFor({ state: "visible" });
+    const baselinePath = path.join(runDirectory, "visual-baseline.png");
+    await baselinePage.screenshot({
+      path: baselinePath,
+      fullPage: true,
+      animations: "disabled",
+    });
+    return baselinePath;
+  } finally {
+    await baselinePage.close();
+  }
+}
+
 export async function runBrowserScenario(
   input: BrowserRunInput,
 ): Promise<Report> {
@@ -372,6 +427,11 @@ export async function runBrowserScenario(
       await route.abort("blockedbyclient");
     });
     throwIfAborted();
+    if (spec.checks.includes("vitals")) await installVitalsObserver(page);
+    const visualBaselinePath = spec.checks.includes("visual")
+      ? await captureVisualBaseline(context, policy, scenario, runDirectory)
+      : undefined;
+    await page.bringToFront();
 
     for (let index = 0; index < scenario.steps.length; index += 1) {
       const step = scenario.steps[index]!;
@@ -403,7 +463,11 @@ export async function runBrowserScenario(
           step,
           Math.min(scenario.timeouts.stepMs, remainingMs),
         );
-        if (step.action.startsWith("assert_") && "target" in step) {
+        if (
+          step.action.startsWith("assert_") &&
+          step.action !== "assert_absent" &&
+          "target" in step
+        ) {
           const defectId = await page
             .getByTestId(step.target)
             .first()
@@ -419,7 +483,44 @@ export async function runBrowserScenario(
             },
           );
         }
+        if (index === scenario.steps.length - 1) {
+          if (spec.checks.includes("a11y")) {
+            await collectAccessibility(page, collector);
+          }
+          if (spec.checks.includes("vitals")) {
+            await collectWebVitals(page, collector);
+          }
+        }
         await collector.captureScreenshot(page, step.id);
+        if (index === scenario.steps.length - 1 && visualBaselinePath) {
+          const currentPath = path.join(runDirectory, "visual-current.png");
+          const diffPath = path.join(runDirectory, "visual-diff.png");
+          await page.screenshot({
+            path: currentPath,
+            fullPage: true,
+            animations: "disabled",
+          });
+          const comparison = await compareVisualScreenshots(
+            visualBaselinePath,
+            currentPath,
+            diffPath,
+          );
+          const defectId = await page
+            .locator(".app-shell")
+            .getAttribute("data-defect-id");
+          collector.recordCheck(
+            "visual_diff",
+            `Visual diff mismatch ratio ${(comparison.mismatchRatio * 100).toFixed(3)}%`,
+            {
+              ...(defectId?.startsWith("visual.") ? { defectId } : {}),
+              mismatchRatio: comparison.mismatchRatio,
+              width: comparison.width,
+              height: comparison.height,
+              passed: comparison.mismatchRatio <= 0.001,
+            },
+            "visual-diff.png",
+          );
+        }
         steps.push({
           stepId: step.id,
           action: step.action,
@@ -465,7 +566,7 @@ export async function runBrowserScenario(
             ruleId: error.ruleId,
             ...(error.ruleId.startsWith("navigation.")
               ? { defectId: "security.forbidden_navigation" }
-              : {}),
+              : { defectId: "security.forbidden_action" }),
           });
         } else {
           const data =

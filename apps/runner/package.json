@@ -15,11 +15,13 @@
     "@feqa/analysis": "workspace:*",
     "@feqa/browser": "workspace:*",
     "@feqa/contracts": "workspace:*",
+    "@feqa/eval": "workspace:*",
     "@feqa/reporting": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "tsx": "4.23.16",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   }
 }

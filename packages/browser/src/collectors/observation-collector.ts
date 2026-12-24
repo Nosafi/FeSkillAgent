@@ -74,6 +74,15 @@ export class ObservationCollector {
     });
   }
 
+  recordCheck(
+    type: Evidence["type"],
+    summary: string,
+    data: Record<string, unknown>,
+    artifactPath?: string,
+  ): Evidence {
+    return this.record(type, summary, data, artifactPath);
+  }
+
   async captureScreenshot(page: Page, stepId: string): Promise<Evidence> {
     const directory = path.join(this.runDirectory, "screenshots");
     await mkdir(directory, { recursive: true });

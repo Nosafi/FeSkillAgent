@@ -2,7 +2,7 @@
 
 ## Current phase
 
-The repository is at week 3 of the specification in `AI_Frontend_Quality_Agent_ТЗ.md`. Do not represent later modules, security controls, or metrics as implemented. The full MVP has 40 golden scenarios; the current catalog contains the first 12.
+The repository is at week 4 of the specification in `AI_Frontend_Quality_Agent_ТЗ.md`. Do not represent later modules, security controls, or metrics as implemented. The catalog contains 40 golden scenarios.
 
 ## Commands
 

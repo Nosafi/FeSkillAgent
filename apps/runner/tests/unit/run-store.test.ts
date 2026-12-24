@@ -4,15 +4,18 @@ import { RunStore } from "../../src/run-store.js";
 import { ScenarioCatalog } from "../../src/scenario-catalog.js";
 
 const config = loadConfig();
-const catalog = new ScenarioCatalog(config.goldenPath);
+const catalog = new ScenarioCatalog([
+  config.goldenPath,
+  ...config.additionalGoldenPaths,
+]);
 const golden = catalog.get("week2-load-inventory-en")!;
 
 describe("ScenarioCatalog", () => {
-  it("loads exactly 12 versioned golden scenarios", () => {
-    expect(catalog.all()).toHaveLength(12);
+  it("loads exactly 40 versioned golden scenarios", () => {
+    expect(catalog.all()).toHaveLength(40);
     expect(
       new Set(catalog.all().map((entry) => entry.request.scenario.id)).size,
-    ).toBe(12);
+    ).toBe(40);
   });
 });
 

@@ -2,7 +2,7 @@
 
 ## English
 
-### Implemented in weeks 1–3
+### Implemented in weeks 1–4
 
 - The only configured target is the bundled fictional inventory fixture. Requests for unknown target IDs are rejected before browser launch.
 - Scenario navigation is restricted to the target origin and allowlisted paths. External origins, credentials in URLs, non-HTTP protocols, redirects outside the origin, and non-allowlisted actions are blocked.
@@ -26,7 +26,7 @@ API keys will be server-only environment variables. They must never use a `VITE_
 
 ## Русский
 
-### Реализовано на первых трёх неделях
+### Реализовано на первых четырёх неделях
 
 - Единственный настроенный target — встроенный fictional inventory fixture. Неизвестные target IDs отклоняются до запуска browser.
 - Навигация ограничена origin target и allowlisted paths. Внешние origins, credentials в URL, не-HTTP протоколы, redirects за пределы origin и действия вне allowlist блокируются.

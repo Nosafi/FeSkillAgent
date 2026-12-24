@@ -1,0 +1,179 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AppHeader } from "./AppHeader";
+import { copy, type Locale } from "../lib/copy";
+import type { RunSummary, ScenarioSummary } from "../lib/types";
+
+export function Dashboard() {
+  const router = useRouter();
+  const [locale, setLocale] = useState<Locale>("en");
+  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [selected, setSelected] = useState("");
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [model, setModel] = useState("mock");
+  const [loading, setLoading] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState(false);
+  const t = copy[locale];
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      fetch("/api/runner/scenarios").then((response) => response.json()),
+      fetch("/api/runner/runs").then((response) => response.json()),
+    ])
+      .then(([scenarioData, runData]) => {
+        if (!active) return;
+        const items = (scenarioData as { scenarios: ScenarioSummary[] })
+          .scenarios;
+        setScenarios(items);
+        setSelected(
+          items.find((item) => item.id === "week2-api-error")?.id ??
+            items[0]?.id ??
+            "",
+        );
+        setRuns((runData as { runs: RunSummary[] }).runs);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError(true);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const startRun = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const scenario = scenarios.find((item) => item.id === selected);
+    if (!scenario) return;
+    setStarting(true);
+    setError(false);
+    try {
+      const response = await fetch("/api/runner/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          spec: { ...scenario.spec, aiAnalysisEnabled: aiEnabled, model },
+        }),
+      });
+      if (!response.ok) throw new Error("Run rejected");
+      const created = (await response.json()) as { runId: string };
+      router.push(`/runs/${created.runId}`);
+    } catch {
+      setError(true);
+      setStarting(false);
+    }
+  };
+
+  return (
+    <>
+      <AppHeader locale={locale} onLocaleChange={setLocale} />
+      <main className="page-shell">
+        <section className="hero-block">
+          <p className="kicker">Deterministic browser evidence</p>
+          <h1>{t.product}</h1>
+          <p>{t.tagline}</p>
+        </section>
+
+        <section className="run-layout">
+          <form className="panel run-form" onSubmit={startRun}>
+            <h2>{t.newRun}</h2>
+            <label>
+              <span>{t.target}</span>
+              <input value="demo-inventory" readOnly />
+            </label>
+            <label>
+              <span>{t.scenario}</span>
+              <select
+                data-testid="scenario-select"
+                value={selected}
+                onChange={(event) => setSelected(event.target.value)}
+              >
+                {scenarios.map((scenario) => (
+                  <option key={scenario.id} value={scenario.id}>
+                    {scenario.id} · {scenario.category}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={aiEnabled}
+                onChange={(event) => setAiEnabled(event.target.checked)}
+              />
+              <span>{t.ai}</span>
+            </label>
+            <p className="field-hint">{t.aiHint}</p>
+            {aiEnabled && (
+              <label>
+                <span>{t.model}</span>
+                <input
+                  value={model}
+                  onChange={(event) => setModel(event.target.value)}
+                />
+              </label>
+            )}
+            <button
+              className="primary-action"
+              type="submit"
+              data-testid="run-check"
+              disabled={starting || !selected}
+            >
+              {starting ? t.starting : t.run}
+            </button>
+          </form>
+
+          <section className="panel runs-panel">
+            <div className="section-heading">
+              <h2>{t.recentRuns}</h2>
+              <span>{runs.length}</span>
+            </div>
+            {loading && <p>{t.loading}</p>}
+            {error && <p role="alert">{t.error}</p>}
+            {!loading && runs.length === 0 && (
+              <p className="empty-state">{t.emptyRuns}</p>
+            )}
+            {runs.length > 0 && (
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>{t.scenario}</th>
+                      <th>{t.status}</th>
+                      <th>{t.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {runs.map((run) => (
+                      <tr key={run.id}>
+                        <td className="mono">{run.id.slice(0, 8)}</td>
+                        <td>{run.scenarioId}</td>
+                        <td>
+                          <span className={`status status-${run.status}`}>
+                            {run.status}
+                          </span>
+                        </td>
+                        <td>
+                          <Link href={`/runs/${run.id}`}>{t.view}</Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </section>
+      </main>
+    </>
+  );
+}

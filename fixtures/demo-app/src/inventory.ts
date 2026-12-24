@@ -1,7 +1,12 @@
 export const fixtureModes = [
   "normal",
   "api_error",
+  "slow_response",
+  "empty_state",
   "validation_bug",
+  "a11y_bug",
+  "visual_regression",
+  "render_loop",
   "prompt_injection",
 ] as const;
 

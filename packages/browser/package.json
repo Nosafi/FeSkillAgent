@@ -18,10 +18,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@feqa/contracts": "workspace:*",
-    "playwright": "1.66.1"
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
   },
   "devDependencies": {
+    "@types/pngjs": "6.0.5",
     "vitest": "5.1.2"
   }
 }

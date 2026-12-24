@@ -1,0 +1,30 @@
+name: Evals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @feqa/demo-app exec playwright install --with-deps chromium
+      - run: pnpm eval:deterministic
+      - uses: actions/upload-artifact@v6
+        with:
+          name: deterministic-eval-report
+          path: artifacts/evals/latest.json

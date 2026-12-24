@@ -7,7 +7,7 @@ Evidence-based frontend quality checks with deterministic browser execution and 
 
 Инструмент frontend-проверок, в котором детерминированные браузерные факты отделены от AI-гипотез.
 
-**Current scope / Текущий объём:** week 3 AI analysis and reporting / AI-анализ и отчёты третьей недели. This is not the complete MVP yet. / Это пока не полный MVP.
+**Current scope / Текущий объём:** week 4 evals and Web UI / evals и Web UI четвёртой недели. This is not the complete MVP yet. / Это пока не полный MVP.
 
 ## English
 
@@ -26,7 +26,12 @@ Evidence-based frontend quality checks with deterministic browser execution and 
 - Local and Langfuse tracing with model, prompt version, tokens, cost, and latency
 - Schema-validated JSON and standalone HTML report v1
 - Deterministic-only versus AI-summary baseline
-- 12 golden scenarios, including prompt injection and forbidden navigation
+- 40 golden scenarios across happy path, API, validation, accessibility, visual, performance, and security
+- Deterministic scorer with TP/FP/FN, precision, recall, evidence coverage, and flaky rate
+- Ten control scenarios repeated three times; reproducible JSON eval report
+- Promptfoo structured-output eval template for manual model comparisons
+- Next.js Web UI for scenario launch, run status, findings, evidence, reports, and metrics
+- Docker Compose for demo-app, runner, and web
 - React inventory fixture in Russian and English
 - `normal`, `api_error`, `validation_bug`, and `prompt_injection` modes
 - Versioned reconnect scenario and machine-readable seeded defect labels
@@ -35,7 +40,7 @@ Evidence-based frontend quality checks with deterministic browser execution and 
 - Three project Agent Skills plus the separately installed `unslop` skill
 - ADR 0001, security baseline, and AI-assisted task journal
 
-The Web UI, model evals, expanded golden dataset, and Docker Compose belong to later milestones. No aggregate precision or recall metrics are claimed yet. Real model and Langfuse delivery require user credentials and are not exercised in CI.
+Public deployment, rate/budget hardening, and paid model eval comparisons remain for later milestones. Demo video recording is intentionally excluded from the current scope by the project owner's decision. Real model and Langfuse delivery require user credentials and are not exercised in CI.
 
 ### Prerequisites
 
@@ -73,6 +78,20 @@ pnpm runner:dev
 
 Runner health: <http://127.0.0.1:8787/api/health>. It exposes `POST /api/runs`, `GET /api/runs`, `GET /api/runs/:id`, `GET /api/runs/:id/report.json`, `GET /api/runs/:id/report.html`, and `POST /api/runs/:id/cancel`. Reports and screenshots are stored under the ignored `artifacts/` directory.
 
+Start the reviewer Web UI in a third terminal:
+
+```bash
+pnpm web:dev
+```
+
+Open <http://127.0.0.1:3000>. Select any of 40 scenarios, run it, and open the finding/evidence view. Eval metrics are available at `/metrics` after `pnpm eval:deterministic`.
+
+Docker Compose alternative:
+
+```bash
+pnpm demo:up
+```
+
 ### Verify
 
 ```bash
@@ -95,6 +114,8 @@ packages/contracts/       Versioned Zod schemas
 packages/browser/        Action policy, Playwright runner, collectors, redaction
 packages/analysis/       Mastra workflow, model adapters, verifier, Langfuse
 packages/reporting/      Schema-validated JSON and standalone HTML reports
+packages/eval/           Deterministic scorer and aggregate metrics
+apps/web/                Next.js reviewer UI and runner proxy
 apps/runner/             HTTP API, SQLite store, and worker lifecycle
 fixtures/demo-app/       React fixture, API modes, scenarios, and tests
 evals/golden/week-2/     First 12 golden scenarios and expected labels
@@ -139,7 +160,12 @@ Langfuse export is enabled when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` 
 - Local и Langfuse tracing с model, prompt version, tokens, cost и latency
 - JSON с schema validation и standalone HTML report v1
 - Baseline deterministic-only против AI-summary
-- 12 golden scenarios, включая prompt injection и запрещённую навигацию
+- 40 golden scenarios: happy path, API, validation, accessibility, visual, performance и security
+- Deterministic scorer: TP/FP/FN, precision, recall, evidence coverage и flaky rate
+- 10 контрольных сценариев по 3 повтора и воспроизводимый JSON eval report
+- Promptfoo template для ручных model comparisons
+- Next.js Web UI для запуска сценариев, статуса, findings, evidence, отчётов и метрик
+- Docker Compose для demo-app, runner и web
 - React inventory fixture на русском и английском
 - Режимы `normal`, `api_error`, `validation_bug` и `prompt_injection`
 - Версионируемый reconnect-сценарий и machine-readable labels seeded-дефектов
@@ -148,7 +174,7 @@ Langfuse export is enabled when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` 
 - Три проектных Agent Skill и отдельно установленный `unslop`
 - ADR 0001, security baseline и журнал AI-assisted задач
 
-Web UI, model evals, расширенный golden dataset и Docker Compose относятся к следующим этапам. Агрегированные precision и recall пока не заявляются. Реальная доставка в модель и Langfuse требует credentials пользователя и не проверяется в CI.
+Публичный deployment, rate/budget hardening и платные model eval comparisons остаются на следующие этапы. Запись demo video намеренно исключена из текущего объёма по решению владельца проекта. Реальная доставка в модель и Langfuse требует credentials пользователя и не проверяется в CI.
 
 ### Требования
 
@@ -186,6 +212,20 @@ pnpm runner:dev
 
 Healthcheck: <http://127.0.0.1:8787/api/health>. Доступны `POST /api/runs`, `GET /api/runs`, `GET /api/runs/:id`, `GET /api/runs/:id/report.json`, `GET /api/runs/:id/report.html` и `POST /api/runs/:id/cancel`. Отчёты и screenshots сохраняются в игнорируемой папке `artifacts/`.
 
+Запустите reviewer Web UI в третьем терминале:
+
+```bash
+pnpm web:dev
+```
+
+Откройте <http://127.0.0.1:3000>. Выберите любой из 40 сценариев, запустите его и откройте finding/evidence. После `pnpm eval:deterministic` метрики доступны на `/metrics`.
+
+Альтернатива через Docker Compose:
+
+```bash
+pnpm demo:up
+```
+
 ### Проверка
 
 ```bash
@@ -214,5 +254,7 @@ Langfuse включается при наличии `LANGFUSE_PUBLIC_KEY` и `LA
 - [ADR 0001](docs/adr/0001-deterministic-checks-before-ai.md)
 - [ADR 0003](docs/adr/0003-mastra-for-workflow.md)
 - [Security baseline](docs/security.md)
+- [Evaluation methodology and results](docs/evaluation.md)
+- [Demo script](docs/demo-script.md)
 - [AI-assisted journal](docs/ai-assisted-journal.md)
 - [Исходное ТЗ](AI_Frontend_Quality_Agent_ТЗ.md)
