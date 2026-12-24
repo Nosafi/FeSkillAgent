@@ -10,7 +10,7 @@ AI Frontend Quality Agent проверяет frontend в настоящем бр
 Приложение работает со встроенным учебным сайтом `demo-inventory` и содержит 40 готовых сценариев.
 
 **[Полное руководство пользователя](docs/user-guide.md)** — подробные инструкции по всем проверкам, собственным сценариям, подключению AI, отчётам, метрикам, API и решению проблем.
-**[Презентация для широкой аудитории](presentations/general-audience.html)** — наглядное объяснение продукта, его возможностей и используемых технологий без требования технических знаний.
+**[Презентация для широкой аудитории (PDF)](presentations/general-audience.pdf)** — наглядное объяснение продукта, его возможностей и используемых технологий без требования технических знаний.
 
 ### Поддерживаемый функционал
 
@@ -96,7 +96,7 @@ AI Frontend Quality Agent checks a frontend in real Chromium: it executes scenar
 The application includes the `demo-inventory` training target and 40 ready-to-run scenarios.
 
 **[Complete user guide](docs/user-guide.md)** — detailed instructions for all checks, custom scenarios, AI providers, reports, metrics, API, and troubleshooting. The guide is currently available in Russian.
-**[General-audience presentation](presentations/general-audience.html)** — a visual, non-technical introduction to the product, its functionality, and its technologies. The presentation is currently available in Russian.
+**[General-audience presentation (PDF)](presentations/general-audience.pdf)** — a visual, non-technical introduction to the product, its functionality, and its technologies. The presentation is currently available in Russian.
 
 ### Supported functionality
 
