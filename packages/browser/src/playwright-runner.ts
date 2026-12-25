@@ -73,6 +73,23 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+async function raceWithAbort<T>(
+  operation: Promise<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  if (signal.aborted) throw signal.reason ?? new RunCancelledError();
+  let onAbort!: () => void;
+  const aborted = new Promise<never>((_, reject) => {
+    onAbort = () => reject(signal.reason ?? new RunCancelledError());
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([operation, aborted]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
 function assertionEvidence(
   evidence: Evidence[],
   stepId: string,
@@ -453,6 +470,8 @@ export async function runBrowserScenario(
   const steps: StepResult[] = [];
   let browser: Browser | undefined;
   let context: BrowserContext | undefined;
+  let browserClose: Promise<void> | undefined;
+  let contextClose: Promise<void> | undefined;
   let page: Page | undefined;
   let status: RunStatus = "completed";
   let invalidActionCount = 0;
@@ -497,9 +516,18 @@ export async function runBrowserScenario(
     () => controller.abort(new RunTimeoutError()),
     timeoutMs,
   );
+  const closeResources = async (): Promise<void> => {
+    if (context && !contextClose) {
+      contextClose = context.close().catch(() => undefined);
+    }
+    if (browser && !browserClose) {
+      browserClose = browser.close().catch(() => undefined);
+    }
+    await contextClose;
+    await browserClose;
+  };
   controller.signal.addEventListener("abort", () => {
-    void context?.close().catch(() => undefined);
-    void browser?.close().catch(() => undefined);
+    void closeResources();
   });
 
   const throwIfAborted = () => {
@@ -511,7 +539,16 @@ export async function runBrowserScenario(
 
   try {
     throwIfAborted();
-    browser = await chromium.launch({ headless: true });
+    const launching = chromium.launch({ headless: true });
+    void launching
+      .then((launched) => {
+        if (controller.signal.aborted) {
+          return launched.close().catch(() => undefined);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+    browser = await raceWithAbort(launching, controller.signal);
     throwIfAborted();
     context = await browser.newContext({
       viewport: spec.viewport,
@@ -747,8 +784,7 @@ export async function runBrowserScenario(
     input.signal?.removeEventListener("abort", abortFromParent);
     collector.setStep(undefined);
     await collector.flush();
-    await context?.close().catch(() => undefined);
-    await browser?.close().catch(() => undefined);
+    await closeResources();
   }
 
   const evidence = collector.getEvidence();

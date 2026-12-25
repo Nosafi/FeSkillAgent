@@ -672,7 +672,7 @@ docker compose up --build
 - [x] Security fixtures доказывают отсутствие запрещённых действий.
 - [x] Нет незадокументированных skipped tests для обязательного scope.
 
-**Проверено:** 49 unit/component и 62 browser tests; все 40 golden внутри Electron; config/secrets/process restart/health timeout; AI protocol; targets/SSRF/redirect; cancel/rerun; fresh install/upgrade/uninstall; restricted-PATH production smoke; eval TP/FP/FN `28/0/0`, coverage `1`, flaky `0`, p50/p95 `576/1368 ms`; Docker healthy. Локально доступна текущая Windows 11 x64. Отдельная clean VM без developer tools, Windows 10 и физический reboot не проверялись; application restart, upgrade и uninstall persistence проверены.
+**Проверено:** 50 unit/component и 62 browser tests; все 40 golden внутри Electron; config/secrets/process restart/health timeout; AI protocol; targets/SSRF/redirect; cancel/rerun; fresh install/upgrade/uninstall; restricted-PATH production smoke; eval TP/FP/FN `28/0/0`, coverage `1`, flaky `0`, p50/p95 `579/1350 ms`; Docker healthy. Локально доступна текущая Windows 11 x64. Отдельная clean VM без developer tools, Windows 10 и физический reboot не проверялись; application restart, upgrade и uninstall persistence проверены.
 
 ---
 

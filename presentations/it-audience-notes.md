@@ -44,7 +44,7 @@ Prompt injection считается данными. Перечислите same-
 
 ## 11. Запуск — 40 секунд
 
-Покажите команды и числа тестов: 49 unit/component и 62 browser. Отметьте проверку clean clone, Ubuntu и Windows CI, fresh install, upgrade и опубликованного Release artifact.
+Покажите команды и числа тестов: 50 unit/component и 62 browser. Отметьте проверку clean clone, Ubuntu и Windows CI, fresh install, upgrade и опубликованного Release artifact.
 
 ## 12. Заключение — 40 секунд
 

@@ -15,6 +15,7 @@ Node.js, pnpm, Docker, and a separate Chromium installation are not required.
 - Targets added under **Settings → Targets** are available on the main screen without editing internal scenario IDs.
 - Internal `week2-` and `week4-` prefixes are hidden from scenario names in the application and HTML reports. API compatibility and existing reports are preserved.
 - Settings now have consistent spacing between sections, labels, fields, and buttons, including narrow windows.
+- Cancellation now also handles the early Chromium startup phase without leaving a run stuck in progress.
 
 ## Included
 
