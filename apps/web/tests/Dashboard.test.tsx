@@ -32,10 +32,23 @@ beforeEach(() => {
           scenarios: [
             {
               id: "week2-api-error",
+              targetId: "demo-inventory",
+              source: "golden",
               version: "1",
               description: "API",
               category: "api-errors",
               spec,
+            },
+          ],
+        });
+      }
+      if (url === "/api/runner/targets") {
+        return Response.json({
+          targets: [
+            {
+              id: "demo-inventory",
+              baseUrl: "http://127.0.0.1:5173",
+              allowPrivateNetwork: true,
             },
           ],
         });
@@ -59,7 +72,8 @@ describe("Dashboard", () => {
   it("starts the selected deterministic scenario", async () => {
     const user = userEvent.setup();
     render(<Dashboard />);
-    await screen.findByRole("option", { name: /week2-api-error/ });
+    await screen.findByRole("option", { name: /api-error/ });
+    expect(screen.getByTestId("target-select")).toHaveValue("demo-inventory");
     await user.click(screen.getByTestId("run-check"));
 
     expect(push).toHaveBeenCalledWith("/runs/run-web-1");

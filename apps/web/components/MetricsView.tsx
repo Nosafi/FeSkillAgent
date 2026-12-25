@@ -5,6 +5,7 @@ import { AppHeader } from "./AppHeader";
 import { copy } from "../lib/copy";
 import { useLocale } from "../lib/use-locale";
 import type { EvalReport } from "../lib/types";
+import { scenarioDisplayName } from "../lib/scenario-name";
 
 function metric(value: number | null): string {
   return value === null ? "N/A" : value.toFixed(3);
@@ -108,7 +109,7 @@ export function MetricsView() {
                   <tbody>
                     {report.cases.map((item) => (
                       <tr key={item.scenarioId}>
-                        <td>{item.scenarioId}</td>
+                        <td>{scenarioDisplayName(item.scenarioId)}</td>
                         <td>{item.category}</td>
                         <td>{item.truePositives}</td>
                         <td>{item.falsePositives}</td>

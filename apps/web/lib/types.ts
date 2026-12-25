@@ -1,5 +1,13 @@
 import type { Report, RunProgress, RunSpec, Scenario } from "@feqa/contracts";
 
+export interface TargetSummary {
+  id: string;
+  baseUrl: string;
+  allowedNavigations?: string[];
+  allowPrivateNetwork: boolean;
+  timeoutMs?: number;
+}
+
 export interface ScenarioSummary {
   id: string;
   version: string;

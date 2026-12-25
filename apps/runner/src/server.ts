@@ -213,6 +213,19 @@ export async function startRunnerService(
         throw new HttpError(401, "UNAUTHORIZED", "Valid runner token required");
       }
 
+      if (method === "GET" && url.pathname === "/api/targets") {
+        sendJson(response, 200, {
+          targets: config.targets.map((target) => ({
+            id: target.id,
+            baseUrl: target.baseUrl,
+            allowedNavigations: target.allowedNavigations,
+            allowPrivateNetwork: target.allowPrivateNetwork === true,
+            timeoutMs: target.timeoutMs,
+          })),
+        });
+        return;
+      }
+
       if (method === "GET" && url.pathname === "/api/scenarios") {
         sendJson(response, 200, {
           scenarios: catalog.list().map((entry) => ({

@@ -8,6 +8,7 @@ import { EvidenceViewer } from "./EvidenceViewer";
 import { copy } from "../lib/copy";
 import { useLocale } from "../lib/use-locale";
 import type { RunResponse } from "../lib/types";
+import { scenarioDisplayName } from "../lib/scenario-name";
 
 export function RunDetail({ runId }: { runId: string }) {
   const router = useRouter();
@@ -74,7 +75,9 @@ export function RunDetail({ runId }: { runId: string }) {
         <section className="run-title">
           <div>
             <p className="kicker mono">{runId}</p>
-            <h1>{run?.spec.scenarioId ?? t.loading}</h1>
+            <h1>
+              {run ? scenarioDisplayName(run.spec.scenarioId) : t.loading}
+            </h1>
           </div>
           {run && (
             <span className={`status status-${run.status}`}>{run.status}</span>

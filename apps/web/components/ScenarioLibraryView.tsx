@@ -13,6 +13,7 @@ import { AppHeader } from "./AppHeader";
 import { copy } from "../lib/copy";
 import { useLocale } from "../lib/use-locale";
 import type { ScenarioSummary } from "../lib/types";
+import { scenarioDisplayName } from "../lib/scenario-name";
 
 interface EditorValue {
   schemaVersion: "1.0";
@@ -336,7 +337,7 @@ export function ScenarioLibraryView() {
                 className="scenario-list-item"
                 onClick={() => select(item.id)}
               >
-                <strong>{item.id}</strong>
+                <strong>{scenarioDisplayName(item.id)}</strong>
                 <span>
                   {item.source} · {item.category}
                 </span>
@@ -357,7 +358,9 @@ export function ScenarioLibraryView() {
                 className="secondary-action"
                 type="button"
                 onClick={() => {
-                  updateScenario({ id: `${value.scenario.id}-copy` });
+                  updateScenario({
+                    id: `${scenarioDisplayName(value.scenario.id)}-copy`,
+                  });
                   setSource("custom");
                 }}
               >

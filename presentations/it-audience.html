@@ -134,7 +134,7 @@
             <div class="card">
               <h3>1. Выбор</h3>
               <p>
-                <code>week2-api-error</code><br />target:
+                <code>api-error</code><br />target:
                 <code>demo-inventory</code>
               </p>
             </div>
@@ -169,8 +169,8 @@
               alt="Главная страница Web UI с выбором сценария"
             />
             <p class="caption">
-              Реальный Web UI: 40 preset scenarios, live run list, optional AI
-              summary.
+              Реальный Web UI: Target dropdown, scenario builder, live run list
+              и optional AI summary.
             </p>
           </div>
         </div>
@@ -423,8 +423,8 @@
           <div class="card">
             <h3>Target и actions</h3>
             <p>
-              Bundled demo, same-origin navigation, fixed action vocabulary,
-              stable test IDs.
+              Developer default — bundled demo. Desktop добавляет allowlisted
+              targets, DNS/IP checks, typed selectors и safe redirects.
             </p>
           </div>
           <div class="card">
@@ -465,7 +465,7 @@
 
       <section class="slide">
         <p class="eyebrow">10 · Запуск и воспроизводимость</p>
-        <h2>Один lockfile, три сервиса, реальные quality gates</h2>
+        <h2>Один lockfile, browser и desktop, реальные quality gates</h2>
         <div class="grid2">
           <div>
             <h3>Локально</h3>
@@ -484,10 +484,10 @@
         </div>
         <div class="metrics">
           <div class="metric">
-            <strong>35</strong><span>unit/component tests</span>
+            <strong>49</strong><span>unit/component tests</span>
           </div>
           <div class="metric">
-            <strong>55</strong><span>browser tests</span>
+            <strong>62</strong><span>browser tests</span>
           </div>
           <div class="metric">
             <strong>3</strong><span>Docker services</span>
@@ -495,8 +495,8 @@
           <div class="metric"><strong>5</strong><span>ADR</span></div>
         </div>
         <p class="small">
-          Проверено: clean clone, GitHub Actions Ubuntu, Docker seeded API run,
-          immutable rerun и eval artifact.
+          Проверено: clean clone, Ubuntu и Windows Actions, fresh install,
+          upgrade, uninstall persistence и Release smoke.
         </p>
         <span class="slide-number">11</span>
       </section>
@@ -510,7 +510,7 @@
             <ul class="clean-list">
               <li>Воспроизводимый deterministic path.</li>
               <li>Evidence-gated AI workflow.</li>
-              <li>Reviewer UX и Docker packaging.</li>
+              <li>Reviewer UX, Docker и Windows desktop packaging.</li>
               <li>Измеримые fixture evals.</li>
             </ul>
           </div>
@@ -518,7 +518,7 @@
             <h3>Открыто</h3>
             <ul class="clean-list">
               <li>Real-model diagnostic value.</li>
-              <li>Arbitrary real-site coverage.</li>
+              <li>Production-site coverage и auth profiles.</li>
               <li>Distributed queue и shared rate limiter.</li>
               <li>Public hosting и autonomous exploration.</li>
             </ul>

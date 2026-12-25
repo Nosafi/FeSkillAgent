@@ -6,14 +6,17 @@ import { useRouter } from "next/navigation";
 import { AppHeader } from "./AppHeader";
 import { copy } from "../lib/copy";
 import { useLocale } from "../lib/use-locale";
-import type { RunSummary, ScenarioSummary } from "../lib/types";
+import type { RunSummary, ScenarioSummary, TargetSummary } from "../lib/types";
 import { getDesktopBridge } from "../lib/desktop";
+import { scenarioDisplayName } from "../lib/scenario-name";
 
 export function Dashboard() {
   const router = useRouter();
   const [locale, setLocale] = useLocale();
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [targets, setTargets] = useState<TargetSummary[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [target, setTarget] = useState("");
   const [selected, setSelected] = useState("");
   const [aiEnabled, setAiEnabled] = useState(false);
   const [model, setModel] = useState("mock");
@@ -27,17 +30,20 @@ export function Dashboard() {
     void Promise.all([
       fetch("/api/runner/scenarios").then((response) => response.json()),
       fetch("/api/runner/runs").then((response) => response.json()),
+      fetch("/api/runner/targets").then((response) => response.json()),
     ])
-      .then(([scenarioData, runData]) => {
+      .then(([scenarioData, runData, targetData]) => {
         if (!active) return;
         const items = (scenarioData as { scenarios: ScenarioSummary[] })
           .scenarios;
         setScenarios(items);
-        setSelected(
-          items.find((item) => item.id === "week2-api-error")?.id ??
-            items[0]?.id ??
-            "",
-        );
+        const defaultScenario =
+          items.find((item) => item.id === "week2-api-error") ?? items[0];
+        setSelected(defaultScenario?.id ?? "");
+        const targetItems = (targetData as { targets: TargetSummary[] })
+          .targets;
+        setTargets(targetItems);
+        setTarget(defaultScenario?.spec.targetId ?? targetItems[0]?.id ?? "");
         setRuns((runData as { runs: RunSummary[] }).runs);
         setLoading(false);
       })
@@ -57,9 +63,15 @@ export function Dashboard() {
     };
   }, []);
 
+  const targetScenarios = scenarios.filter(
+    (scenario) => scenario.spec.targetId === target,
+  );
+
   const startRun = async (event: React.FormEvent) => {
     event.preventDefault();
-    const scenario = scenarios.find((item) => item.id === selected);
+    const scenario = scenarios.find(
+      (item) => item.id === selected && item.spec.targetId === target,
+    );
     if (!scenario) return;
     setStarting(true);
     setError(false);
@@ -95,22 +107,49 @@ export function Dashboard() {
             <h2>{t.newRun}</h2>
             <label>
               <span>{t.target}</span>
-              <input value="demo-inventory" readOnly />
+              <select
+                data-testid="target-select"
+                value={target}
+                onChange={(event) => {
+                  const nextTarget = event.target.value;
+                  setTarget(nextTarget);
+                  setSelected(
+                    scenarios.find(
+                      (scenario) => scenario.spec.targetId === nextTarget,
+                    )?.id ?? "",
+                  );
+                }}
+              >
+                {targets.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.id} · {item.baseUrl}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               <span>{t.scenario}</span>
               <select
                 data-testid="scenario-select"
                 value={selected}
+                disabled={targetScenarios.length === 0}
                 onChange={(event) => setSelected(event.target.value)}
               >
-                {scenarios.map((scenario) => (
+                {targetScenarios.map((scenario) => (
                   <option key={scenario.id} value={scenario.id}>
-                    {scenario.id} · {scenario.category}
+                    {scenarioDisplayName(scenario.id)} · {scenario.category}
                   </option>
                 ))}
               </select>
             </label>
+            {targetScenarios.length === 0 && !loading && (
+              <div className="empty-target-state">
+                <p>{t.noTargetScenarios}</p>
+                <Link className="secondary-action" href="/scenarios">
+                  {t.createTargetScenario}
+                </Link>
+              </div>
+            )}
             <label className="checkbox-row">
               <input
                 type="checkbox"
@@ -164,7 +203,7 @@ export function Dashboard() {
                     {runs.map((run) => (
                       <tr key={run.id}>
                         <td className="mono">{run.id.slice(0, 8)}</td>
-                        <td>{run.scenarioId}</td>
+                        <td>{scenarioDisplayName(run.scenarioId)}</td>
                         <td>
                           <span className={`status status-${run.status}`}>
                             {run.status}

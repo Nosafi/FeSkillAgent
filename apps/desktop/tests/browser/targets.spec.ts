@@ -67,7 +67,15 @@ test("desktop runs external targets with typed selectors and blocks forbidden de
     await page.getByTestId("save-settings").click();
     await expect(page.getByRole("status")).toContainText("Scenario saved");
 
-    await page.getByRole("link", { name: "Scenarios", exact: true }).click();
+    await page.getByRole("link", { name: "Runs", exact: true }).click();
+    await page.getByTestId("target-select").selectOption("external-test");
+    await expect(
+      page.getByText("No scenarios for this target yet."),
+    ).toBeVisible();
+    await expect(page.getByTestId("scenario-select")).toBeDisabled();
+    await page
+      .getByRole("link", { name: "Create a scenario for this target" })
+      .click();
     await page.getByRole("button", { name: "New scenario" }).click();
     await page.getByLabel("ID", { exact: true }).fill("custom-external-e2e");
     await page.getByLabel("Target", { exact: true }).fill("external-test");
@@ -108,6 +116,7 @@ test("desktop runs external targets with typed selectors and blocks forbidden de
     await page.getByTestId("save-settings").click();
     await expect(page.getByRole("status")).toContainText("Scenario saved");
     await page.getByRole("link", { name: "Runs", exact: true }).click();
+    await page.getByTestId("target-select").selectOption("external-test");
     await page
       .getByTestId("scenario-select")
       .selectOption("custom-external-e2e");

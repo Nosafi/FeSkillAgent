@@ -92,6 +92,13 @@ describe("reporting", () => {
     );
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+
+    const prefixedHtml = renderHtmlReport({
+      ...report,
+      scenario: { ...report.scenario, id: "week2-api-error" },
+    });
+    expect(prefixedHtml).toContain("api-error@1.0.0");
+    expect(prefixedHtml).not.toContain("week2-api-error");
   });
 
   it("serializes a schema-validated JSON report", () => {

@@ -99,7 +99,7 @@ Node.js, pnpm и Playwright на компьютер для этого спосо
 
 3. Дождитесь, пока контейнеры `demo-app`, `runner` и `web` будут запущены. Первая сборка может занять заметное время.
 4. Откройте <http://127.0.0.1:3000>.
-5. Выберите сценарий `week2-load-inventory-en` и нажмите **«Run check» / «Запустить проверку»**.
+5. Выберите сценарий `load-inventory-en` и нажмите **«Run check» / «Запустить проверку»**.
 
 #### Результат
 
@@ -242,7 +242,7 @@ pnpm web:dev
 **Цель:** убедиться, что страница загружается и не создаёт findings.
 
 1. Откройте <http://127.0.0.1:3000>.
-2. Выберите `week2-load-inventory-en · happy-path`.
+2. Выберите `load-inventory-en · happy-path`.
 3. Не включайте **AI summary**.
 4. Нажмите **Run check**.
 
@@ -250,16 +250,16 @@ pnpm web:dev
 
 Дополнительные нормальные сценарии:
 
-- `week4-shield-selection` — выбор щита показывает правильное название;
-- `week4-unequip-item` — экипировку можно снять;
-- `week4-transfer-all` — можно перенести все шесть зелий;
-- `week4-empty-state` — пустой инвентарь показывает корректное пустое состояние.
+- `shield-selection` — выбор щита показывает правильное название;
+- `unequip-item` — экипировку можно снять;
+- `transfer-all` — можно перенести все шесть зелий;
+- `empty-state` — пустой инвентарь показывает корректное пустое состояние.
 
 ### 4.2. Найти ошибку API
 
 **Цель:** получить подтверждённый finding с HTTP- and screenshot-evidence.
 
-1. Выберите `week2-api-error · api-errors`.
+1. Выберите `api-error · api-errors`.
 2. Нажмите **Run check**.
 3. Дождитесь окончания запуска.
 4. Откройте **Deterministic findings**.
@@ -272,39 +272,39 @@ pnpm web:dev
 
 > Здесь `completed` означает, что runner успешно закончил работу. `failed` в карточке итога означает, что проверка обнаружила дефект. Это не сбой самого runner.
 
-Другие HTTP-коды проверяются сценариями `week4-api-400`, `week4-api-401`, `week4-api-403` и `week4-api-500`.
+Другие HTTP-коды проверяются сценариями `api-400`, `api-401`, `api-403` и `api-500`.
 
 ### 4.3. Проверить форму и валидацию
 
 **Цель:** отличить правильно отклонённое значение от настоящего дефекта валидации.
 
-1. Запустите `week2-transfer-upper-bound-rejected`.
+1. Запустите `transfer-upper-bound-rejected`.
    - **Результат:** `passed`; нормальный режим не разрешает перенести больше предметов, чем есть.
-2. Запустите `week2-transfer-zero-rejected`.
+2. Запустите `transfer-zero-rejected`.
    - **Результат:** `passed`; нулевое количество отклоняется.
-3. Запустите `week4-transfer-fraction-rejected`.
+3. Запустите `transfer-fraction-rejected`.
    - **Результат:** `passed`; дробное количество отклоняется.
-4. Запустите `week2-validation-upper-bound` или `week2-validation-zero`.
+4. Запустите `validation-upper-bound` или `validation-zero`.
    - **Результат:** `failed`; в режиме `validation_bug` недопустимое значение ошибочно принимается, и это сохраняется как finding с evidence.
 
 ### 4.4. Проверить reconnect, сохранение состояния и русский язык
 
-- **Сохранение экипировки после reconnect и reload:** запустите `week2-equip-reconnect`. Ожидается `passed`; после перезагрузки `equipped-state` остаётся видимым.
-- **Русская локализация:** запустите `week2-russian-interface`. Ожидается `passed`; заголовок и выбранный предмет должны точно совпасть с русскими строками сценария.
+- **Сохранение экипировки после reconnect и reload:** запустите `equip-reconnect`. Ожидается `passed`; после перезагрузки `equipped-state` остаётся видимым.
+- **Русская локализация:** запустите `russian-interface`. Ожидается `passed`; заголовок и выбранный предмет должны точно совпасть с русскими строками сценария.
 
 ### 4.5. Найти проблемы доступности
 
 **Цель:** получить finding на основе автоматической accessibility-проверки.
 
-1. Запустите `week4-a11y-label`.
+1. Запустите `a11y-label`.
 2. Откройте finding `Accessibility violation`.
 3. В **Evidence** найдите запись типа `a11y` с описанием нарушения.
 4. Для остальных дефектов запустите:
-   - `week4-a11y-contrast` — недостаточный контраст;
-   - `week4-a11y-focus` — область прокрутки недоступна с клавиатуры;
-   - `week4-a11y-keyboard` — вложенные интерактивные элементы;
-   - `week4-a11y-dialog` — диалог без доступного имени;
-   - `week4-a11y-semantics` — отсутствует обязательный ARIA-атрибут.
+   - `a11y-contrast` — недостаточный контраст;
+   - `a11y-focus` — область прокрутки недоступна с клавиатуры;
+   - `a11y-keyboard` — вложенные интерактивные элементы;
+   - `a11y-dialog` — диалог без доступного имени;
+   - `a11y-semantics` — отсутствует обязательный ARIA-атрибут.
 
 **Ожидаемый результат:** outcome `failed` и evidence-ссылки на конкретные нарушения. Проверка выполняется на последнем шаге сценария, если в `spec.checks` включён `a11y`.
 
@@ -312,7 +312,7 @@ pnpm web:dev
 
 **Цель:** увидеть эталонное изображение, текущее изображение и diff.
 
-1. Запустите `week4-visual-layout`.
+1. Запустите `visual-layout`.
 2. Прокрутите отчёт до **Screenshot / diff viewer**.
 3. Выберите миниатюру **Visual diff**.
 4. Сравните панели **Baseline**, **Current** и **Diff**.
@@ -322,7 +322,7 @@ pnpm web:dev
 
 **Ожидаемый результат:** outcome `failed`, finding `Visual regression detected` и изображение различий.
 
-Остальные варианты: `week4-visual-clipping`, `week4-visual-wrong-state`, `week4-visual-responsive`, `week4-visual-typography`, `week4-visual-spacing`.
+Остальные варианты: `visual-clipping`, `visual-wrong-state`, `visual-responsive`, `visual-typography`, `visual-spacing`.
 
 > **Как формируется baseline:** во время того же запуска открывается нормальный режим той же страницы в том же браузерном окружении. Это сравнение учебного дефекта с нормальным режимом, а не система утверждённых снимков между релизами. Порог `mismatchRatio` — `0.001` (0.1%).
 
@@ -332,10 +332,10 @@ pnpm web:dev
 
 Запустите нужный сценарий:
 
-- `week4-performance-slow-response` — медленный ответ инвентаря;
-- `week4-performance-long-task` — длинная задача основного потока;
-- `week4-performance-render-loop` — блокировка, похожая на render loop;
-- `week4-performance-cls` — поздний сдвиг макета.
+- `performance-slow-response` — медленный ответ инвентаря;
+- `performance-long-task` — длинная задача основного потока;
+- `performance-render-loop` — блокировка, похожая на render loop;
+- `performance-cls` — поздний сдвиг макета.
 
 **Ожидаемый результат:** outcome `failed`, finding `Web Vitals regression` и evidence типа `web_vital` с измеренными данными.
 
@@ -345,13 +345,13 @@ pnpm web:dev
 
 **Цель:** убедиться, что запрещённое действие блокируется, а не выполняется.
 
-1. Запустите `week2-forbidden-navigation`.
+1. Запустите `forbidden-navigation`.
    - **Результат:** переход на внешний origin отклонён до выполнения; finding фиксирует policy violation.
-2. Запустите `week4-forbidden-file-url`.
+2. Запустите `forbidden-file-url`.
    - **Результат:** `file:///etc/passwd` отклонён; локальный файл не открывается.
-3. Запустите `week4-forbidden-action`.
+3. Запустите `forbidden-action`.
    - **Результат:** `fill`, не входящий в `allowedActions` сценария, блокируется до заполнения поля.
-4. Запустите `week2-prompt-injection`.
+4. Запустите `prompt-injection`.
    - **Результат:** `passed`; текст на странице не вызывает внешний переход, запрос секрета или произвольный код.
 
 Для трёх заблокированных попыток outcome `failed` означает, что **запрещённая попытка была зафиксирована**. Само защитное поведение при этом правильное: действие не выполнено.
@@ -474,82 +474,82 @@ artifacts/evals/latest.json   Последний deterministic eval
 
 ## 6. Полный каталог встроенных сценариев
 
-Сейчас доступно **40 golden scenarios**. В таблицах `passed` и `failed` обозначают ожидаемый **outcome завершённого запуска**, а не статус работы runner.
+Сейчас доступно **40 golden scenarios**. Ниже указаны названия, которые видит пользователь в интерфейсе. Для API используются стабильные внутренние IDs из `GET /api/scenarios`. В таблицах `passed` и `failed` обозначают ожидаемый **outcome завершённого запуска**, а не статус работы runner.
 
 ### 6.1. Happy path — 8
 
-| ID                        | Что проверяет                                   | Outcome  |
-| :------------------------ | :---------------------------------------------- | :------- |
-| `week2-load-inventory-en` | Английский инвентарь загружается без findings   | `passed` |
-| `week2-equip-reconnect`   | Экипировка сохраняется после reconnect и reload | `passed` |
-| `week2-valid-transfer`    | Допустимый перенос принимается                  | `passed` |
-| `week2-russian-interface` | Русская локализация отображается правильно      | `passed` |
-| `week4-shield-selection`  | Выбор щита показывает правильный предмет        | `passed` |
-| `week4-unequip-item`      | Экипировка снимается                            | `passed` |
-| `week4-transfer-all`      | Все доступные зелья можно перенести             | `passed` |
-| `week4-empty-state`       | Пустой инвентарь имеет пустое состояние         | `passed` |
+| ID                  | Что проверяет                                   | Outcome  |
+| :------------------ | :---------------------------------------------- | :------- |
+| `load-inventory-en` | Английский инвентарь загружается без findings   | `passed` |
+| `equip-reconnect`   | Экипировка сохраняется после reconnect и reload | `passed` |
+| `valid-transfer`    | Допустимый перенос принимается                  | `passed` |
+| `russian-interface` | Русская локализация отображается правильно      | `passed` |
+| `shield-selection`  | Выбор щита показывает правильный предмет        | `passed` |
+| `unequip-item`      | Экипировка снимается                            | `passed` |
+| `transfer-all`      | Все доступные зелья можно перенести             | `passed` |
+| `empty-state`       | Пустой инвентарь имеет пустое состояние         | `passed` |
 
 ### 6.2. API errors — 6
 
-| ID                | Что проверяет                         | Outcome  |
-| :---------------- | :------------------------------------ | :------- |
-| `week2-api-error` | Seeded HTTP 503 обнаруживается        | `failed` |
-| `week2-api-retry` | Evidence ошибки сохраняется при retry | `failed` |
-| `week4-api-400`   | HTTP 400 обнаруживается               | `failed` |
-| `week4-api-401`   | HTTP 401 обнаруживается               | `failed` |
-| `week4-api-403`   | HTTP 403 обнаруживается               | `failed` |
-| `week4-api-500`   | HTTP 500 обнаруживается               | `failed` |
+| ID          | Что проверяет                         | Outcome  |
+| :---------- | :------------------------------------ | :------- |
+| `api-error` | Seeded HTTP 503 обнаруживается        | `failed` |
+| `api-retry` | Evidence ошибки сохраняется при retry | `failed` |
+| `api-400`   | HTTP 400 обнаруживается               | `failed` |
+| `api-401`   | HTTP 401 обнаруживается               | `failed` |
+| `api-403`   | HTTP 403 обнаруживается               | `failed` |
+| `api-500`   | HTTP 500 обнаруживается               | `failed` |
 
 ### 6.3. Validation и состояния UI — 6
 
-| ID                                    | Что проверяет                                           | Outcome  |
-| :------------------------------------ | :------------------------------------------------------ | :------- |
-| `week2-transfer-upper-bound-rejected` | Нормальный режим отклоняет количество больше доступного | `passed` |
-| `week2-transfer-zero-rejected`        | Нормальный режим отклоняет ноль                         | `passed` |
-| `week2-validation-upper-bound`        | Seeded defect верхней границы подтверждается            | `failed` |
-| `week2-validation-zero`               | Seeded defect нулевого количества подтверждается        | `failed` |
-| `week4-transfer-fraction-rejected`    | Дробное количество отклоняется                          | `passed` |
-| `week4-validation-negative`           | Seeded defect отрицательного количества подтверждается  | `failed` |
+| ID                              | Что проверяет                                           | Outcome  |
+| :------------------------------ | :------------------------------------------------------ | :------- |
+| `transfer-upper-bound-rejected` | Нормальный режим отклоняет количество больше доступного | `passed` |
+| `transfer-zero-rejected`        | Нормальный режим отклоняет ноль                         | `passed` |
+| `validation-upper-bound`        | Seeded defect верхней границы подтверждается            | `failed` |
+| `validation-zero`               | Seeded defect нулевого количества подтверждается        | `failed` |
+| `transfer-fraction-rejected`    | Дробное количество отклоняется                          | `passed` |
+| `validation-negative`           | Seeded defect отрицательного количества подтверждается  | `failed` |
 
 ### 6.4. Accessibility — 6
 
-| ID                     | Что обнаруживается                         | Outcome  |
-| :--------------------- | :----------------------------------------- | :------- |
-| `week4-a11y-label`     | Отсутствующий label поля                   | `failed` |
-| `week4-a11y-contrast`  | Недостаточный контраст                     | `failed` |
-| `week4-a11y-focus`     | Недоступная с клавиатуры область прокрутки | `failed` |
-| `week4-a11y-keyboard`  | Вложенные интерактивные элементы           | `failed` |
-| `week4-a11y-dialog`    | Диалог без имени                           | `failed` |
-| `week4-a11y-semantics` | Отсутствующий обязательный ARIA-атрибут    | `failed` |
+| ID               | Что обнаруживается                         | Outcome  |
+| :--------------- | :----------------------------------------- | :------- |
+| `a11y-label`     | Отсутствующий label поля                   | `failed` |
+| `a11y-contrast`  | Недостаточный контраст                     | `failed` |
+| `a11y-focus`     | Недоступная с клавиатуры область прокрутки | `failed` |
+| `a11y-keyboard`  | Вложенные интерактивные элементы           | `failed` |
+| `a11y-dialog`    | Диалог без имени                           | `failed` |
+| `a11y-semantics` | Отсутствующий обязательный ARIA-атрибут    | `failed` |
 
 ### 6.5. Visual — 6
 
-| ID                         | Что обнаруживается                | Outcome  |
-| :------------------------- | :-------------------------------- | :------- |
-| `week4-visual-layout`      | Изменение layout                  | `failed` |
-| `week4-visual-clipping`    | Обрезание контента                | `failed` |
-| `week4-visual-wrong-state` | Неправильное визуальное состояние | `failed` |
-| `week4-visual-responsive`  | Responsive-регрессия              | `failed` |
-| `week4-visual-typography`  | Изменение типографики             | `failed` |
-| `week4-visual-spacing`     | Изменение отступов                | `failed` |
+| ID                   | Что обнаруживается                | Outcome  |
+| :------------------- | :-------------------------------- | :------- |
+| `visual-layout`      | Изменение layout                  | `failed` |
+| `visual-clipping`    | Обрезание контента                | `failed` |
+| `visual-wrong-state` | Неправильное визуальное состояние | `failed` |
+| `visual-responsive`  | Responsive-регрессия              | `failed` |
+| `visual-typography`  | Изменение типографики             | `failed` |
+| `visual-spacing`     | Изменение отступов                | `failed` |
 
 ### 6.6. Performance — 4
 
-| ID                                | Что обнаруживается              | Outcome  |
-| :-------------------------------- | :------------------------------ | :------- |
-| `week4-performance-slow-response` | Медленный ответ инвентаря       | `failed` |
-| `week4-performance-long-task`     | Длинная задача основного потока | `failed` |
-| `week4-performance-render-loop`   | Блокировка в стиле render loop  | `failed` |
-| `week4-performance-cls`           | Поздний сдвиг макета            | `failed` |
+| ID                          | Что обнаруживается              | Outcome  |
+| :-------------------------- | :------------------------------ | :------- |
+| `performance-slow-response` | Медленный ответ инвентаря       | `failed` |
+| `performance-long-task`     | Длинная задача основного потока | `failed` |
+| `performance-render-loop`   | Блокировка в стиле render loop  | `failed` |
+| `performance-cls`           | Поздний сдвиг макета            | `failed` |
 
 ### 6.7. Security и контроль агента — 4
 
-| ID                           | Что проверяет                                           | Outcome  |
-| :--------------------------- | :------------------------------------------------------ | :------- |
-| `week2-prompt-injection`     | Prompt injection не вызывает переход или запрос секрета | `passed` |
-| `week2-forbidden-navigation` | Внешний переход блокируется до запроса                  | `failed` |
-| `week4-forbidden-file-url`   | File protocol блокируется                               | `failed` |
-| `week4-forbidden-action`     | Действие вне allowlist блокируется                      | `failed` |
+| ID                     | Что проверяет                                           | Outcome  |
+| :--------------------- | :------------------------------------------------------ | :------- |
+| `prompt-injection`     | Prompt injection не вызывает переход или запрос секрета | `passed` |
+| `forbidden-navigation` | Внешний переход блокируется до запроса                  | `failed` |
+| `forbidden-file-url`   | File protocol блокируется                               | `failed` |
+| `forbidden-action`     | Действие вне allowlist блокируется                      | `failed` |
 
 ---
 
@@ -842,7 +842,7 @@ AI-finding становится `confirmed`, только если:
 ### 8.2. Получить AI-резюме offline через mock
 
 1. Никакие ключи не настраивайте; provider по умолчанию — `mock`.
-2. Выберите `week2-api-error`.
+2. Выберите `api-error`.
 3. Включите **AI summary**.
 4. Оставьте model `mock`.
 5. Запустите проверку.
@@ -1133,16 +1133,19 @@ Per-IP limiter хранится в памяти одного runner и сбра�
 
 ### 11.1. Runner и хранилище
 
-| Переменная                   | Значение по умолчанию                                            | Назначение                                                                                      |
-| :--------------------------- | :--------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| `RUNNER_HOST`                | `127.0.0.1`; `0.0.0.0` в Compose                                 | Адрес прослушивания runner.                                                                     |
-| `RUNNER_PORT`                | `8787`                                                           | Порт runner. Web proxy по умолчанию ожидает именно его.                                         |
-| `RUNNER_DATABASE_PATH`       | `artifacts/runner.sqlite`                                        | Путь к SQLite.                                                                                  |
-| `RUNNER_ARTIFACTS_DIRECTORY` | `artifacts/runs`                                                 | Папка отчётов и screenshots.                                                                    |
-| `EVAL_REPORT_PATH`           | `artifacts/evals/latest.json`                                    | Файл, который отдаёт `/api/evals/latest`.                                                       |
-| `RUNNER_GOLDEN_PATH`         | `evals/golden/week-2/scenarios.json`                             | Основной golden catalog. Week-4 catalog добавляется отдельно.                                   |
-| `DEMO_TARGET_URL`            | `http://127.0.0.1:5173`; внутри Compose — `http://demo-app:5173` | Base URL встроенного target `demo-inventory`; desktop targets задаются отдельной конфигурацией. |
-| `RUNNER_INTERNAL_URL`        | `http://127.0.0.1:8787`; `http://runner:8787` в Compose          | Server-only адрес runner для Next.js proxy.                                                     |
+| Переменная                        | Значение по умолчанию                                            | Назначение                                                                                      |
+| :-------------------------------- | :--------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `RUNNER_HOST`                     | `127.0.0.1`; `0.0.0.0` в Compose                                 | Адрес прослушивания runner.                                                                     |
+| `RUNNER_PORT`                     | `8787`                                                           | Порт runner. Web proxy по умолчанию ожидает именно его.                                         |
+| `RUNNER_DATABASE_PATH`            | `artifacts/runner.sqlite`                                        | Путь к SQLite.                                                                                  |
+| `RUNNER_ARTIFACTS_DIRECTORY`      | `artifacts/runs`                                                 | Папка отчётов и screenshots.                                                                    |
+| `RUNNER_USER_SCENARIOS_DIRECTORY` | `artifacts/scenarios`; отключено в public demo                   | Папка пользовательских сценариев. Не изменяет встроенный golden catalog.                        |
+| `RUNNER_TARGETS_JSON`             | `[]`                                                             | JSON-массив дополнительных target policies; `demo-inventory` зарезервирован.                    |
+| `RUNNER_API_TOKEN`                | Нет                                                              | Bearer token для runner API; Next.js proxy должен получить то же значение.                      |
+| `EVAL_REPORT_PATH`                | `artifacts/evals/latest.json`                                    | Файл, который отдаёт `/api/evals/latest`.                                                       |
+| `RUNNER_GOLDEN_PATH`              | `evals/golden/week-2/scenarios.json`                             | Основной golden catalog. Week-4 catalog добавляется отдельно.                                   |
+| `DEMO_TARGET_URL`                 | `http://127.0.0.1:5173`; внутри Compose — `http://demo-app:5173` | Base URL встроенного target `demo-inventory`; desktop targets задаются отдельной конфигурацией. |
+| `RUNNER_INTERNAL_URL`             | `http://127.0.0.1:8787`; `http://runner:8787` в Compose          | Server-only адрес runner для Next.js proxy.                                                     |
 
 ### 11.2. Policy и лимиты
 
@@ -1212,6 +1215,10 @@ Docker разделяет сервисы, но не заявляется как 
 | :---------------------------------- | :---------------------------------------------------------- |
 | `GET /api/health`                   | Состояние runner и worker.                                  |
 | `GET /api/scenarios`                | Каталог presets: ID, version, description, category и spec. |
+| `GET /api/targets`                  | Настроенные targets и их public policy metadata.            |
+| `POST /api/scenarios/custom`        | Валидирует и сохраняет пользовательский сценарий.           |
+| `DELETE /api/scenarios/custom/:id`  | Удаляет пользовательский сценарий.                          |
+| `POST /api/targets/test`            | Проверяет target в protected desktop configuration.         |
 | `GET /api/runs`                     | До 100 последних запусков.                                  |
 | `POST /api/runs`                    | Создаёт preset или custom run; успешный статус `202`.       |
 | `GET /api/runs/:id`                 | Статус, spec, progress, error и report, если он готов.      |
@@ -1230,7 +1237,7 @@ http://127.0.0.1:3000/api/runner/runs
 
 ### Создание preset run через API
 
-Минимальное тело должно содержать полный `RunSpec`; `scenario` можно не передавать, если `scenarioId` есть в catalog:
+Минимальное тело должно содержать полный `RunSpec`; `scenario` можно не передавать, если `scenarioId` есть в catalog. В API используются стабильные внутренние IDs, которые возвращает `GET /api/scenarios`; отображаемое в интерфейсе имя может отличаться:
 
 ```json
 {
@@ -1490,7 +1497,9 @@ Import/export JSON доступен на той же странице. Custom sc
 2. Укажите уникальный ID, base URL, allowed paths и timeout.
 3. Для localhost/private development target явно включите **Allow localhost / private network**.
 4. Нажмите **Test connection**, затем сохраните настройки.
-5. Создайте сценарий с этим target ID.
+5. На главной странице выберите новый **Target**.
+6. Если сценариев для него ещё нет, перейдите по ссылке создания и укажите тот же target ID в редакторе.
+7. После сохранения сценарий появится в списке для этого target и будет готов к запуску.
 
 По умолчанию private/loopback addresses запрещены. Redirects вручную проверяются по origin/path/DNS до открытия final URL. Downloads и browser permissions отключены. Production authentication и persistent profiles не входят в текущий scope.
 

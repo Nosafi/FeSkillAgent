@@ -12,7 +12,7 @@ Show `docs/architecture.md`. Explain the Next.js server-only proxy, runner polic
 
 ### 1:30–3:00 — Live deterministic demo
 
-Open the Web UI, select `week2-api-error`, and run it. Show live step progress, HTTP 503 finding, screenshot, sanitized network evidence, and HTML/JSON downloads. Explain run status versus defect outcome.
+Open the Web UI, select `api-error`, and run it. Show live step progress, HTTP 503 finding, screenshot, sanitized network evidence, and HTML/JSON downloads. Explain run status versus defect outcome.
 
 ### 3:00–4:00 — AI boundary
 

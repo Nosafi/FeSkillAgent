@@ -16,7 +16,7 @@
 
 ## 4. Сценарий — 50 секунд
 
-На скриншоте покажите preset и run list. Объясните RunSpec: версия сценария, target, viewport, checks, seed и limits. При живом demo запустите `week2-api-error`.
+Покажите Target dropdown и run list. Объясните RunSpec: версия сценария, target, viewport, checks, seed и limits. При живом demo выберите `demo-inventory`, затем `api-error`.
 
 ## 5. Finding — 60 секунд
 
@@ -44,10 +44,10 @@ Prompt injection считается данными. Перечислите same-
 
 ## 11. Запуск — 40 секунд
 
-Покажите команды и числа тестов. Отметьте, что проверены clean clone, Ubuntu CI и реальный scenario через Docker Web proxy.
+Покажите команды и числа тестов: 49 unit/component и 62 browser. Отметьте проверку clean clone, Ubuntu и Windows CI, fresh install, upgrade и опубликованного Release artifact.
 
 ## 12. Заключение — 40 секунд
 
-Сформулируйте результат: доказана инженерная воспроизводимость workflow. Открытые вопросы: real-model value, arbitrary targets, distributed execution и public hosting.
+Сформулируйте результат: доказана инженерная воспроизводимость workflow и Windows packaging. Открытые вопросы: real-model value, production-site coverage, auth profiles, distributed execution и public hosting.
 
 Возможный переход к вопросам: «Что вы бы захотели проверить первым: качество AI, стоимость или перенос на другой target?»

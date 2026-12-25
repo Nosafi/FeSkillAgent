@@ -84,7 +84,7 @@ export function renderHtmlReport(input: Report): string {
   <header>
     <div>
       <h1>Frontend quality report / Отчёт качества</h1>
-      <p class="meta">${escapeHtml(report.runId)} · ${escapeHtml(report.scenario.id)}@${escapeHtml(report.scenario.version)}</p>
+      <p class="meta">${escapeHtml(report.runId)} · ${escapeHtml(report.scenario.id.replace(/^week\d+-/, ""))}@${escapeHtml(report.scenario.version)}</p>
     </div>
     <span class="status">${escapeHtml(report.status)} · ${escapeHtml(report.outcome ?? "N/A")}</span>
   </header>

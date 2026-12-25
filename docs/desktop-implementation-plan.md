@@ -267,8 +267,8 @@ docker compose up --build
 ## Критерии завершения этапа
 
 - [x] `pnpm desktop:dev` открывает Electron-окно без ручного запуска трёх сервисов.
-- [x] `week2-load-inventory-en` завершается с `completed/passed` в настоящем Chromium.
-- [x] `week2-api-error` создаёт HTTP finding и доступные evidence.
+- [x] `load-inventory-en` завершается с `completed/passed` в настоящем Chromium.
+- [x] `api-error` создаёт HTTP finding и доступные evidence.
 - [x] Screenshots и HTML/JSON reports открываются в desktop.
 - [x] Повторный запуск приложения не конфликтует с занятыми стандартными портами.
 - [x] После закрытия не остаются runner, web, demo или Chromium processes.
@@ -672,7 +672,7 @@ docker compose up --build
 - [x] Security fixtures доказывают отсутствие запрещённых действий.
 - [x] Нет незадокументированных skipped tests для обязательного scope.
 
-**Проверено:** 48 unit/component и 61 browser tests; все 40 golden внутри Electron; config/secrets/process restart/health timeout; AI protocol; targets/SSRF/redirect; cancel/rerun; fresh install/upgrade/uninstall; restricted-PATH production smoke; eval TP/FP/FN `28/0/0`, coverage `1`, flaky `0`, p50/p95 `569/1374 ms`; Docker healthy. Локально доступна текущая Windows 11 x64. Отдельная clean VM без developer tools, Windows 10 и физический reboot не проверялись; application restart, upgrade и uninstall persistence проверены.
+**Проверено:** 49 unit/component и 62 browser tests; все 40 golden внутри Electron; config/secrets/process restart/health timeout; AI protocol; targets/SSRF/redirect; cancel/rerun; fresh install/upgrade/uninstall; restricted-PATH production smoke; eval TP/FP/FN `28/0/0`, coverage `1`, flaky `0`, p50/p95 `576/1368 ms`; Docker healthy. Локально доступна текущая Windows 11 x64. Отдельная clean VM без developer tools, Windows 10 и физический reboot не проверялись; application restart, upgrade и uninstall persistence проверены.
 
 ---
 
